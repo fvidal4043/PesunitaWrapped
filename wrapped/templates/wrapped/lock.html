@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{{ config.title|default:"Nuestro Wrapped" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}">
+</head>
+<body class="wrapped-body">
+  <div class="phone-shell">
+    <section class="slide slide--active theme-sunset_love lock-screen">
+      <div class="bg-blobs" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+      </div>
+      <div class="slide-inner lock-inner">
+        <span class="kicker anim-item">REGALO DE NAVIDAD {{ config.year_label }}</span>
+        <h1 class="slide-title anim-item">Hola, {{ config.recipient_name }} ✨</h1>
+        <p class="slide-subtitle anim-item">
+          Preparamos un resumen especial de nuestro año. Ingresa la clave secreta para abrirlo.
+        </p>
+
+        <form method="post" class="lock-form anim-item">
+          {% csrf_token %}
+          <input
+            type="password"
+            name="code"
+            class="lock-input"
+            placeholder="Clave secreta..."
+            autocomplete="off"
+            autofocus
+            required
+          >
+          {% if config.access_hint %}
+            <p class="lock-hint">Pista: {{ config.access_hint }}</p>
+          {% endif %}
+          {% if error %}
+            <p class="lock-error">{{ error }}</p>
+          {% endif %}
+          <button type="submit" class="cta-btn">Abrir mi Wrapped →</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

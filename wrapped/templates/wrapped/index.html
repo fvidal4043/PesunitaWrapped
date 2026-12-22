@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0c29">
+  <title>{{ config.title|default:"Nuestro Wrapped" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}">
+</head>
+<body class="wrapped-body">
+  <div class="phone-shell" id="wrappedApp">
+    {% if config and config.background_music %}
+      <audio id="bgMusic" src="{{ config.background_music.url }}" loop preload="auto"></audio>
+    {% endif %}
+
+    <!-- Barra superior de progreso estilo Stories -->
+    <header class="top-hud">
+      <div class="progress-track" id="progressTrack" aria-label="Progreso">
+        {% for entry in slides %}
+          <button
+            type="button"
+            class="progress-segment {% if forloop.first %}is-active{% endif %}"
+            data-index="{{ forloop.counter0 }}"
+            aria-label="Ir a sección {{ forloop.counter }}"
+          >
+            <span class="progress-fill"></span>
+          </button>
+        {% endfor %}
+      </div>
+      <div class="hud-meta">
+        <span class="hud-brand">{{ config.year_label|default:"2026" }} WRAPPED</span>
+        <div class="hud-actions">
+          {% if config and config.background_music %}
+            <button type="button" id="musicToggle" class="hud-btn" aria-label="Activar o silenciar música">
+              🔇 Música
+            </button>
+          {% endif %}
+          <span class="hud-counter" id="slideCounter">1 / {{ slides|length }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenedor de slides verticales -->
+    <main class="slides-viewport" id="slidesViewport">
+      {% for entry in slides %}
+        {% with slide=entry.obj %}
+        <section
+          class="slide theme-{{ slide.theme }} {% if forloop.first %}slide--active{% endif %}"
+          data-index="{{ forloop.counter0 }}"
+          data-type="{{ slide.slide_type }}"
+        >
+          <div class="bg-blobs" aria-hidden="true">
+            <span class="blob blob-1"></span>
+            <span class="blob blob-2"></span>
+            <span class="blob blob-3"></span>
+          </div>
+
+          <div class="slide-inner">
+            {% if slide.kicker %}
+              <span class="kicker anim-item">{{ slide.kicker }}</span>
+            {% endif %}
+
+            {% if slide.slide_type == 'cover' %}
+              <div class="cover-badge anim-item">✨ {{ config.year_label|default:"2026" }}</div>
+              <h1 class="slide-title slide-title--hero anim-item">{{ slide.title }}</h1>
+              {% if slide.subtitle %}
+                <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+              {% if slide.image %}
+                <div class="cover-avatar anim-item">
+                  <img src="{{ slide.image.url }}" alt="{{ slide.title }}">
+                </div>
+              {% endif %}
+              <div class="cover-actions anim-item">
+                <button type="button" class="cta-btn js-next-slide">
+                  Empezar ↑
+                </button>
+              </div>
+
+            {% elif slide.slide_type == 'stat' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              <div class="stat-card anim-item">
+                <div class="stat-number js-countup" data-target="{{ slide.highlight_number|default:'0' }}">
+                  {{ slide.highlight_number|default:"0" }}
+                </div>
+                {% if slide.highlight_unit %}
+                  <div class="stat-unit">{{ slide.highlight_unit }}</div>
+                {% endif %}
+              </div>
+              {% if slide.subtitle %}
+                <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+
+            {% elif slide.slide_type == 'chart_bar' or slide.slide_type == 'chart_donut' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              {% if slide.subtitle %}
+                <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+              <div class="chart-card anim-item">
+                <div class="chart-canvas-wrap">
+                  <canvas class="js-chart" data-chart-type="{{ slide.slide_type }}" id="chart-{{ slide.id }}"></canvas>
+                </div>
+                <script type="application/json" id="chart-data-{{ slide.id }}">{{ entry.chart_json|safe }}</script>
+                <div class="chart-legend">
+                  {% for item in entry.items %}
+                    <div class="legend-row">
+                      <span class="legend-label">{{ item.emoji }} {{ item.label }}</span>
+                      <span class="legend-val">
+                        {% if item.display_value %}{{ item.display_value }}{% else %}{{ item.value|floatformat:"-1" }}{% endif %}
+                      </span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+            {% elif slide.slide_type == 'photo' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              <div class="polaroid-card anim-item">
+                {% if slide.image %}
+                  <img src="{{ slide.image.url }}" alt="{{ slide.title }}" loading="lazy">
+                {% else %}
+                  <div class="media-placeholder">📷 Sube una foto desde /admin</div>
+                {% endif %}
+                {% if slide.subtitle %}
+                  <p class="polaroid-caption">{{ slide.subtitle }}</p>
+                {% endif %}
+              </div>
+
+            {% elif slide.slide_type == 'video' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              <div class="video-card anim-item">
+                {% if slide.video %}
+                  <video
+                    class="slide-video"
+                    src="{{ slide.video.url }}"
+                    playsinline
+                    webkit-playsinline
+                    loop
+                    preload="metadata"
+                    controls
+                  ></video>
+                {% else %}
+                  <div class="media-placeholder">🎬 Sube un video MP4 desde /admin</div>
+                {% endif %}
+              </div>
+              {% if slide.subtitle %}
+                <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+
+            {% elif slide.slide_type == 'top_list' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              {% if slide.subtitle %}
+                <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+              <ol class="top-list anim-item">
+                {% for item in entry.items %}
+                  <li class="top-list-item">
+                    <span class="top-rank">#{{ forloop.counter }}</span>
+                    <div class="top-info">
+                      <span class="top-name">{{ item.emoji }} {{ item.label }}</span>
+                      {% if item.display_value %}
+                        <span class="top-meta">{{ item.display_value }}</span>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ol>
+
+            {% elif slide.slide_type == 'letter' %}
+              <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              <div class="letter-card anim-item">
+                {% if slide.subtitle %}
+                  <p class="letter-lead">{{ slide.subtitle }}</p>
+                {% endif %}
+                {% if slide.body_text %}
+                  <div class="letter-body">{{ slide.body_text|linebreaks }}</div>
+                {% endif %}
+                {% if config and config.sender_name %}
+                  <div class="letter-sign">Con todo mi amor, {{ config.sender_name }} ❤️</div>
+                {% endif %}
+              </div>
+              <div class="cover-actions anim-item">
+                <button type="button" class="cta-btn js-restart-slides">
+                  Volver a ver ↻
+                </button>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+        {% endwith %}
+      {% empty %}
+        <section class="slide slide--active theme-sunset_love">
+          <div class="slide-inner">
+            <h1 class="slide-title">Aún no hay secciones</h1>
+            <p class="slide-subtitle">Entra a <code>/admin</code> para agregar tus primeras fotos, videos y gráficos.</p>
+          </div>
+        </section>
+      {% endfor %}
+    </main>
+
+    <!-- Controles inferiores táctiles -->
+    {% if slides|length > 1 %}
+      <footer class="bottom-nav">
+        <button type="button" id="prevBtn" class="nav-pill" aria-label="Anterior">↓ Atrás</button>
+        <span class="nav-hint">Toca o desliza hacia arriba</span>
+        <button type="button" id="nextBtn" class="nav-pill nav-pill--primary" aria-label="Siguiente">Subir ↑</button>
+      </footer>
+    {% endif %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}"></script>
+</body>
+</html>

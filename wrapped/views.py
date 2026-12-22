@@ -1,0 +1,79 @@
+import json
+
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods
+
+from .models import Slide, WrappedConfig
+
+DEFAULT_CHART_COLORS = [
+    '#1DB954',
+    '#FF4B6E',
+    '#F59E0B',
+    '#38BDF8',
+    '#A855F7',
+    '#EC4899',
+]
+
+
+def _get_active_config():
+    return WrappedConfig.objects.filter(is_active=True).first() or WrappedConfig.objects.first()
+
+
+def _serialize_slides(slides):
+    serialized = []
+    for slide in slides:
+        items = list(slide.items.all())
+        chart_data = {
+            'labels': [
+                f'{item.emoji} {item.label}'.strip() if item.emoji else item.label
+                for item in items
+            ],
+            'values': [item.value for item in items],
+            'displayValues': [
+                item.display_value or (int(item.value) if item.value.is_integer() else item.value)
+                for item in items
+            ],
+            'colors': [
+                item.color or DEFAULT_CHART_COLORS[idx % len(DEFAULT_CHART_COLORS)]
+                for idx, item in enumerate(items)
+            ],
+        }
+        serialized.append({
+            'obj': slide,
+            'items': items,
+            'chart_json': json.dumps(chart_data),
+        })
+    return serialized
+
+
+@require_http_methods(['GET', 'POST'])
+def wrapped_lock(request):
+    config = _get_active_config()
+    if not config or not config.access_code:
+        return redirect('wrapped:home')
+
+    error = ''
+    if request.method == 'POST':
+        entered = (request.POST.get('code') or '').strip()
+        if entered.lower() == config.access_code.strip().lower():
+            request.session['wrapped_unlocked'] = config.access_code
+            return redirect('wrapped:home')
+        error = 'Mmm, esa no es la clave. Intenta de nuevo.'
+
+    return render(request, 'wrapped/lock.html', {
+        'config': config,
+        'error': error,
+    })
+
+
+def wrapped_home(request):
+    config = _get_active_config()
+    if config and config.access_code:
+        if request.session.get('wrapped_unlocked') != config.access_code:
+            return redirect('wrapped:lock')
+
+    slides = Slide.objects.filter(is_published=True).prefetch_related('items')
+    return render(request, 'wrapped/index.html', {
+        'config': config,
+        'slides': _serialize_slides(slides),
+    })
