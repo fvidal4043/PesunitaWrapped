@@ -34,7 +34,7 @@
       <div class="hud-meta">
         <span class="hud-brand">{{ config.year_label|default:"2026" }} WRAPPED</span>
         <div class="hud-actions">
-          {% if config and config.background_music %}
+          {% if has_any_audio %}
             <button type="button" id="musicToggle" class="hud-btn" aria-label="Activar o silenciar música">
               🔇 Música
             </button>
@@ -58,6 +58,10 @@
             <span class="blob blob-2"></span>
             <span class="blob blob-3"></span>
           </div>
+
+          {% if slide.audio %}
+            <audio class="slide-audio" src="{{ slide.audio.url }}" loop preload="metadata"></audio>
+          {% endif %}
 
           <div class="slide-inner">
             {% if slide.kicker %}

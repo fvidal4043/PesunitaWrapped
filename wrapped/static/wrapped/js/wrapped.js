@@ -20,10 +20,18 @@
     musicToggle.textContent = musicEnabled ? '🔊 Música' : '🔇 Música';
   }
 
+  function getActiveSlideAudio(slide) {
+    return slide ? slide.querySelector('audio.slide-audio') : null;
+  }
+
   function tryStartMusic() {
-    if (!bgMusic || musicUnlocked) return;
-    bgMusic.volume = 0.35;
-    bgMusic.play().then(() => {
+    if (musicUnlocked) return;
+    const activeSlide = slides[currentIndex];
+    const targetAudio = getActiveSlideAudio(activeSlide) || bgMusic;
+    if (!targetAudio) return;
+
+    targetAudio.volume = 0.4;
+    targetAudio.play().then(() => {
       musicUnlocked = true;
       musicEnabled = true;
       updateMusicButton();
@@ -32,17 +40,24 @@
     });
   }
 
-  if (musicToggle && bgMusic) {
+  if (musicToggle) {
     musicToggle.addEventListener('click', (e) => {
       e.stopPropagation();
+      const activeSlide = slides[currentIndex];
+      const slideAudio = getActiveSlideAudio(activeSlide);
+      const targetAudio = slideAudio || bgMusic;
+
       if (musicEnabled) {
-        bgMusic.pause();
+        if (slideAudio) slideAudio.pause();
+        if (bgMusic) bgMusic.pause();
         musicEnabled = false;
       } else {
-        bgMusic.volume = 0.35;
-        bgMusic.play().catch(() => {});
         musicEnabled = true;
         musicUnlocked = true;
+        if (targetAudio && !activeSlide.querySelector('video.slide-video')) {
+          targetAudio.volume = 0.4;
+          targetAudio.play().catch(() => {});
+        }
       }
       updateMusicButton();
     });
@@ -151,21 +166,37 @@
   function handleSlideMedia(activeSlide) {
     slides.forEach((slide, idx) => {
       const video = slide.querySelector('video.slide-video');
-      if (!video) return;
-      if (idx === currentIndex) {
-        video.currentTime = 0;
-        video.play().catch(() => {});
-        if (bgMusic && musicEnabled) {
-          bgMusic.pause();
+      if (video) {
+        if (idx === currentIndex) {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        } else {
+          video.pause();
         }
-      } else {
-        video.pause();
+      }
+
+      const slideAudio = getActiveSlideAudio(slide);
+      if (slideAudio) {
+        if (idx === currentIndex && musicEnabled) {
+          slideAudio.currentTime = 0;
+          slideAudio.volume = 0.4;
+          slideAudio.play().catch(() => {});
+        } else {
+          slideAudio.pause();
+        }
       }
     });
 
     const hasVideo = Boolean(activeSlide.querySelector('video.slide-video'));
-    if (!hasVideo && bgMusic && musicEnabled && bgMusic.paused) {
-      bgMusic.play().catch(() => {});
+    const hasSlideAudio = Boolean(getActiveSlideAudio(activeSlide));
+
+    if (bgMusic) {
+      if ((hasVideo || hasSlideAudio) && !bgMusic.paused) {
+        bgMusic.pause();
+      } else if (!hasVideo && !hasSlideAudio && musicEnabled && bgMusic.paused) {
+        bgMusic.volume = 0.35;
+        bgMusic.play().catch(() => {});
+      }
     }
   }
 

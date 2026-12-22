@@ -41,8 +41,8 @@ class SlideAdmin(admin.ModelAdmin):
             'fields': ('highlight_number', 'highlight_unit'),
             'classes': ('collapse',),
         }),
-        ('Multimedia (para Foto o Video)', {
-            'fields': ('image', 'video'),
+        ('Multimedia (para Foto, Video o Música)', {
+            'fields': ('image', 'video', 'audio'),
         }),
         ('Carta o texto largo', {
             'fields': ('body_text',),

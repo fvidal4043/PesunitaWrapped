@@ -124,6 +124,13 @@ class Slide(models.Model):
         null=True,
         help_text='Usa MP4 (H.264) liviano para que cargue rápido en el teléfono.',
     )
+    audio = models.FileField(
+        'Música de la sección (MP3 opcional)',
+        upload_to='slides/audio/',
+        blank=True,
+        null=True,
+        help_text='Si subes un MP3 aquí, sonará específicamente al entrar a esta sección.',
+    )
     body_text = models.TextField(
         'Texto largo / Carta',
         blank=True,

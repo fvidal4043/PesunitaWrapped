@@ -72,8 +72,10 @@ def wrapped_home(request):
         if request.session.get('wrapped_unlocked') != config.access_code:
             return redirect('wrapped:lock')
 
-    slides = Slide.objects.filter(is_published=True).prefetch_related('items')
+    slides = list(Slide.objects.filter(is_published=True).prefetch_related('items'))
+    has_any_audio = bool(config and config.background_music) or any(bool(s.audio) for s in slides)
     return render(request, 'wrapped/index.html', {
         'config': config,
         'slides': _serialize_slides(slides),
+        'has_any_audio': has_any_audio,
     })
