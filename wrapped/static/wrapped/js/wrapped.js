@@ -690,8 +690,15 @@
     let isRevealed = false;
     let lastX = null;
     let lastY = null;
-    let lastCheckAt = 0;
     let lastSparkAt = 0;
+
+    // Grilla liviana en memoria (sin getImageData) para que raspar en móvil sea instantáneo
+    const GRID_COLS = 8;
+    const GRID_ROWS = 10;
+    const BRUSH_DIAMETER = 90;
+    const BRUSH_RADIUS = BRUSH_DIAMETER / 2;
+    const coveredCells = new Uint8Array(GRID_COLS * GRID_ROWS);
+    let coveredCount = 0;
 
     function spawnScratchParticles(x, y, count, symbols = ['✨', '❤️', '⭐', '💖']) {
       if (!burstLayer) return;
@@ -734,24 +741,37 @@
       playScratchRevealChime();
     }
 
-    function checkScratchedRatio() {
-      if (isRevealed) return;
-      const now = performance.now();
-      if (now - lastCheckAt < 140) return;
-      lastCheckAt = now;
+    function markCoverageSegment(x1, y1, x2, y2, width, height) {
+      if (isRevealed || !width || !height) return;
+      const cellW = width / GRID_COLS;
+      const cellH = height / GRID_ROWS;
+      const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 18));
 
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx || !canvas.width || !canvas.height) return;
+      for (let s = 0; s <= steps; s += 1) {
+        const px = x1 + ((x2 - x1) * s) / steps;
+        const py = y1 + ((y2 - y1) * s) / steps;
 
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let cleared = 0;
-      let sampled = 0;
-      // Muestreo rápido cada 16 píxeles (stride 64 bytes) para ir fluido en teléfono
-      for (let i = 3; i < pixels.length; i += 64) {
-        sampled += 1;
-        if (pixels[i] < 128) cleared += 1;
+        const minCol = Math.max(0, Math.floor((px - BRUSH_RADIUS) / cellW));
+        const maxCol = Math.min(GRID_COLS - 1, Math.floor((px + BRUSH_RADIUS) / cellW));
+        const minRow = Math.max(0, Math.floor((py - BRUSH_RADIUS) / cellH));
+        const maxRow = Math.min(GRID_ROWS - 1, Math.floor((py + BRUSH_RADIUS) / cellH));
+
+        for (let r = minRow; r <= maxRow; r += 1) {
+          for (let c = minCol; c <= maxCol; c += 1) {
+            const idx = r * GRID_COLS + c;
+            if (!coveredCells[idx]) {
+              const cx = (c + 0.5) * cellW;
+              const cy = (r + 0.5) * cellH;
+              if (Math.hypot(cx - px, cy - py) <= BRUSH_RADIUS + cellW * 0.35) {
+                coveredCells[idx] = 1;
+                coveredCount += 1;
+              }
+            }
+          }
+        }
       }
-      if (sampled > 0 && cleared / sampled >= 0.52) {
+
+      if (coveredCount / coveredCells.length >= 0.65) {
         revealWholeCard();
       }
     }
@@ -771,28 +791,33 @@
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 44;
+      ctx.lineWidth = BRUSH_DIAMETER;
+
+      const startX = lastX !== null ? lastX : x;
+      const startY = lastY !== null ? lastY : y;
 
       ctx.beginPath();
       if (lastX !== null && lastY !== null) {
         ctx.moveTo(lastX, lastY);
         ctx.lineTo(x, y);
       } else {
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 0.1, y + 0.1);
+        ctx.arc(x, y, BRUSH_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.stroke();
+      if (lastX !== null && lastY !== null) {
+        ctx.stroke();
+      }
 
       lastX = x;
       lastY = y;
 
       const now = performance.now();
-      if (now - lastSparkAt > 120) {
+      if (now - lastSparkAt > 95) {
         spawnScratchParticles(x, y, 2, ['✨', '⭐', '❤️']);
         lastSparkAt = now;
       }
 
-      checkScratchedRatio();
+      markCoverageSegment(startX, startY, x, y, rect.width, rect.height);
     }
 
     canvas.addEventListener('pointerdown', (e) => {

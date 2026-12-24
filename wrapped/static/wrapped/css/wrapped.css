@@ -2706,7 +2706,7 @@ body {
   z-index: 4;
   touch-action: none;
   cursor: crosshair;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.28s ease;
 }
 
 .scratch-card.is-revealed .scratch-canvas {
