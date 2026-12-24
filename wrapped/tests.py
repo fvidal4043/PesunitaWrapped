@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from wrapped.models import Slide, SlideItem, WrappedConfig
 
@@ -209,6 +212,19 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'Este año me hiciste muy feliz, amor.')
         self.assertContains(response, 'honeybee')
         self.assertContains(response, 'data-audio-start="5"')
+
+    def test_gift_timer_locks_before_unlock_and_allows_preview(self):
+        self.config.unlock_at = timezone.now() + timedelta(hours=2)
+        self.config.save()
+
+        locked_resp = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(locked_resp.status_code, 200)
+        self.assertContains(locked_resp, 'data-timer-locked="1"')
+        self.assertContains(locked_resp, 'giftCountdownBox')
+
+        preview_resp = self.client.get(reverse('wrapped:home') + '?preview=1')
+        self.assertEqual(preview_resp.status_code, 200)
+        self.assertContains(preview_resp, 'data-timer-locked="0"')
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'

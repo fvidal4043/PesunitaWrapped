@@ -1,4 +1,8 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
 from wrapped.models import Slide, SlideItem, WrappedConfig
 
@@ -11,6 +15,10 @@ class Command(BaseCommand):
         config.title = 'PesuñitaWrapped 2026'
         config.recipient_name = 'Monita'
         config.year_label = '2026'
+        config.unlock_at = timezone.make_aware(
+            datetime(2026, 12, 24, 23, 59, 0),
+            ZoneInfo('America/Santiago'),
+        )
         config.is_active = True
         config.save()
 

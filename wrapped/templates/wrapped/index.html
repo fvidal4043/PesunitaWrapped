@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=33">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=34">
   <link rel="stylesheet" href="{% static 'wrapped/css/wrapped-2026.css' %}?v=2">
 </head>
 <body class="wrapped-body">
@@ -36,7 +36,16 @@
 
     {% if slides %}
       <!-- Pantalla previa: Regalo interactivo para romper con el dedo -->
-      <div class="gift-overlay" id="giftOverlay" role="button" tabindex="0" aria-label="Rompe el regalo con tu dedo para abrir PesuñitaWrapped 2026">
+      <div
+        class="gift-overlay {% if is_timer_locked %}is-timer-locked{% endif %}"
+        id="giftOverlay"
+        data-timer-locked="{% if is_timer_locked %}1{% else %}0{% endif %}"
+        data-unlock-ms="{{ unlock_at_ms }}"
+        data-server-now-ms="{{ server_now_ms }}"
+        role="button"
+        tabindex="0"
+        aria-label="Rompe el regalo con tu dedo para abrir PesuñitaWrapped 2026"
+      >
         <div class="gift-paper-wrap" id="giftPaperWrap">
           <div class="gift-half gift-half--left">
             <div class="gift-pattern"></div>
@@ -82,8 +91,22 @@
         <div class="gift-flash" id="giftFlash" aria-hidden="true"></div>
 
         <div class="gift-prompt">
+          <div class="gift-countdown-box" id="giftCountdownBox" {% if not is_timer_locked %}hidden{% endif %}>
+            <span class="gift-countdown-label">Tu regalo de Navidad se abre en</span>
+            <div class="gift-countdown-digits" aria-live="polite">
+              <div class="cd-unit"><span class="cd-num" id="cdHours">00</span><span class="cd-tag">HRS</span></div>
+              <span class="cd-sep">:</span>
+              <div class="cd-unit"><span class="cd-num" id="cdMins">00</span><span class="cd-tag">MIN</span></div>
+              <span class="cd-sep">:</span>
+              <div class="cd-unit"><span class="cd-num" id="cdSecs">00</span><span class="cd-tag">SEG</span></div>
+            </div>
+          </div>
           <div class="gift-prompt-pill" id="giftPromptText">
-            ¡Frota o toca rápido para romper el regalo!
+            {% if is_timer_locked %}
+              Espera a que llegue a cero para abrirlo
+            {% else %}
+              ¡Frota o toca rápido para romper el regalo!
+            {% endif %}
           </div>
         </div>
 
@@ -668,6 +691,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=33"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=34"></script>
 </body>
 </html>

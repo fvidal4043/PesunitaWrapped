@@ -8,6 +8,10 @@
   const musicToggle = document.getElementById('musicToggle');
   const giftOverlay = document.getElementById('giftOverlay');
   const giftPromptText = document.getElementById('giftPromptText');
+  const giftCountdownBox = document.getElementById('giftCountdownBox');
+  const cdHours = document.getElementById('cdHours');
+  const cdMins = document.getElementById('cdMins');
+  const cdSecs = document.getElementById('cdSecs');
   const giftCrackHole = document.getElementById('giftCrackHole');
   const giftCrackLine = document.getElementById('giftCrackLine');
   const giftTearGlow = document.getElementById('giftTearGlow');
@@ -2299,6 +2303,65 @@
     let lastShakeAt = 0;
     let lastActionAt = performance.now();
 
+    let isTimerLocked = giftOverlay.dataset.timerLocked === '1';
+    const unlockAtMs = Number(giftOverlay.dataset.unlockMs || '0');
+    const serverNowMs = Number(giftOverlay.dataset.serverNowMs || '0');
+    const clockOffsetMs = serverNowMs > 0 ? (serverNowMs - Date.now()) : 0;
+    let countdownInterval = null;
+    let lastLockedNoticeAt = 0;
+
+    function getSyncedNowMs() {
+      return Date.now() + clockOffsetMs;
+    }
+
+    function unlockGiftFromTimer() {
+      if (!isTimerLocked) return;
+      isTimerLocked = false;
+      giftOverlay.dataset.timerLocked = '0';
+      giftOverlay.classList.remove('is-timer-locked', 'is-locked-bump');
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      if (giftCountdownBox) {
+        giftCountdownBox.hidden = true;
+      }
+      if (giftPromptText) {
+        giftPromptText.textContent = '¡Ya es hora! ¡Frota o toca rápido para romper el regalo!';
+      }
+      const rect = giftOverlay.getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ['✨', '🎄', '❤️', '🎁']);
+      if (navigator.vibrate) {
+        navigator.vibrate([40, 30, 60]);
+      }
+    }
+
+    function renderCountdown() {
+      if (!isTimerLocked) return;
+      const remainingMs = unlockAtMs - getSyncedNowMs();
+      if (remainingMs <= 0) {
+        unlockGiftFromTimer();
+        return;
+      }
+      const totalSeconds = Math.ceil(remainingMs / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      if (cdHours) cdHours.textContent = String(hours).padStart(2, '0');
+      if (cdMins) cdMins.textContent = String(mins).padStart(2, '0');
+      if (cdSecs) cdSecs.textContent = String(secs).padStart(2, '0');
+    }
+
+    if (isTimerLocked && unlockAtMs > 0) {
+      renderCountdown();
+      countdownInterval = setInterval(renderCountdown, 500);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) renderCountdown();
+      });
+      window.addEventListener('focus', renderCountdown);
+      window.addEventListener('pageshow', renderCountdown);
+    }
+
     function minCheckpoint(progress) {
       if (progress >= 88) return 88;
       if (progress >= 70) return 70;
@@ -2313,6 +2376,7 @@
         clearInterval(resistanceTimer);
         return;
       }
+      if (isTimerLocked) return;
       if (performance.now() - lastActionAt > 650 && tearProgress > 0) {
         const floor = minCheckpoint(tearProgress);
         if (tearProgress > floor) {
@@ -2327,6 +2391,20 @@
 
     function addTear(amount, x, y, isTap = false) {
       if (giftOpened) return;
+      if (isTimerLocked) {
+        const now = performance.now();
+        if (isTap && now - lastLockedNoticeAt > 350) {
+          lastLockedNoticeAt = now;
+          giftOverlay.classList.remove('is-locked-bump');
+          void giftOverlay.offsetWidth;
+          giftOverlay.classList.add('is-locked-bump');
+          spawnParticles(x, y, 3, ['⏳', '🔒', '✨']);
+          if (navigator.vibrate) {
+            navigator.vibrate(15);
+          }
+        }
+        return;
+      }
       ensureSfxContext();
       primeAudioSilently();
       const now = performance.now();
@@ -2368,7 +2446,7 @@
 
     giftOverlay.addEventListener('pointermove', (e) => {
       if (!isPressing && e.pointerType === 'mouse') return;
-      if (giftOpened) return;
+      if (giftOpened || isTimerLocked) return;
       if (!isPressing) {
         isPressing = true;
         lastX = e.clientX;

@@ -17,7 +17,7 @@ class WrappedConfigAdmin(admin.ModelAdmin):
             'fields': ('title', 'recipient_name', 'sender_name', 'year_label', 'is_active'),
         }),
         ('Música y privacidad', {
-            'fields': ('background_music', 'access_code', 'access_hint'),
+            'fields': ('background_music', 'unlock_at', 'access_code', 'access_hint'),
         }),
     )
 

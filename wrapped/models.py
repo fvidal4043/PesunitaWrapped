@@ -45,6 +45,12 @@ class WrappedConfig(models.Model):
         null=True,
         help_text='Se reproducirá suavemente al iniciar (se pausa automáticamente cuando hay un video con sonido).',
     )
+    unlock_at = models.DateTimeField(
+        'Fecha y hora de desbloqueo (opcional)',
+        blank=True,
+        null=True,
+        help_text='Ej: 2026-12-24 23:59. Hasta esa hora se mostrará un temporizador en el regalo.',
+    )
     is_active = models.BooleanField('Activo', default=True)
 
     class Meta:

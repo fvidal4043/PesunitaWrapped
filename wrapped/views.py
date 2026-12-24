@@ -2,6 +2,7 @@ import json
 
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .models import Slide, WrappedConfig
@@ -126,10 +127,21 @@ def wrapped_home(request):
     default_audio_url = config.background_music.url if config and config.background_music else ''
     initial_audio_url = first_slide_audio or default_audio_url
     has_any_audio = bool(initial_audio_url or any(s.get_audio_url() for s in slides))
+
+    now = timezone.now()
+    unlock_at = config.unlock_at if config else None
+    bypass_timer = request.GET.get('preview') == '1' or (
+        request.user.is_authenticated and request.user.is_staff
+    )
+    is_timer_locked = bool(unlock_at and now < unlock_at and not bypass_timer)
+
     return render(request, 'wrapped/index.html', {
         'config': config,
         'slides': _serialize_slides(slides),
         'has_any_audio': has_any_audio,
         'initial_audio_url': initial_audio_url,
         'default_audio_url': default_audio_url,
+        'is_timer_locked': is_timer_locked,
+        'unlock_at_ms': str(int(unlock_at.timestamp() * 1000)) if unlock_at else '0',
+        'server_now_ms': str(int(now.timestamp() * 1000)),
     })
