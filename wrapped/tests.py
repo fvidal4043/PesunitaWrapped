@@ -82,15 +82,21 @@ class WrappedViewsTests(TestCase):
             slide_type=Slide.TYPE_SOULMATE,
             theme=Slide.THEME_WRAP_SOULMATE,
             title='Esta es tu alma gemela',
+            static_audio='audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
         )
-        SlideItem.objects.create(slide=soulmate, order=1, label='Monita', static_image='images/slide4_alma1.jpeg')
-        SlideItem.objects.create(slide=soulmate, order=2, label='Tu Novio', static_image='images/slide4_alma2.jpeg')
-        SlideItem.objects.create(slide=soulmate, order=3, emoji='♈', label='Signo', display_value='Por confirmar')
+        SlideItem.objects.create(slide=soulmate, order=1, label='Génesis', static_image='images/slide4_alma1.jpeg')
+        SlideItem.objects.create(slide=soulmate, order=2, label='Fabián', static_image='images/slide4_alma2.jpeg')
+        SlideItem.objects.create(slide=soulmate, order=3, label='Nombre', display_value='Génesis | Fabián')
+        SlideItem.objects.create(slide=soulmate, order=4, label='Signo', display_value='Tauro ♉ | Libra ♎')
+        SlideItem.objects.create(slide=soulmate, order=5, label='Edad', display_value='19 años | 20 años')
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide4_alma1.jpeg')
         self.assertContains(response, 'slide4_alma2.jpeg')
         self.assertContains(response, 'Esta es tu alma gemela')
+        self.assertContains(response, 'Génesis')
+        self.assertContains(response, 'Fabián')
+        self.assertContains(response, 'Dannylux')
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'

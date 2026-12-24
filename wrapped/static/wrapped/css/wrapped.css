@@ -1347,9 +1347,45 @@ body {
   }
 }
 
-/* Tu Alma Gemela estilo Spotify Wrapped (Slide 4) */
+/* Tu Alma Gemela estilo Spotify Wrapped (Slide 4 en 2 paneles horizontales) */
+.soulmate-slider {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.soulmate-track {
+  display: flex;
+  width: 200%;
+  align-items: center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.soulmate-slider.is-revealed .soulmate-track {
+  transform: translateX(-50%);
+}
+
+.soulmate-panel {
+  width: 50%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.soulmate-compare-title {
+  margin: 0 0 6px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(1.55rem, 6.4vw, 2.05rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
 .soulmate-intro {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-size: 0.92rem;
   font-weight: 500;
   line-height: 1.38;
@@ -1358,12 +1394,140 @@ body {
   text-wrap: balance;
 }
 
+/* Tablero de comparación lado a lado */
+.compare-board {
+  width: 100%;
+  max-width: 336px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 4px;
+}
+
+.compare-col-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #ff9ece;
+}
+
+.compare-col-tag--alt {
+  color: var(--wrapped-lime);
+}
+
+.compare-match-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wrapped-lime);
+  color: #101014;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.compare-row {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.slide--active .compare-row {
+  animation: compareRowIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.25s + var(--row-delay, 0) * 0.22s);
+}
+
+@keyframes compareRowIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.compare-row-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  margin-bottom: 5px;
+}
+
+.compare-row-values {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.compare-val {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(0.98rem, 4vw, 1.12rem);
+  letter-spacing: -0.02em;
+}
+
+.compare-val--left {
+  color: #ffffff;
+  text-align: left;
+}
+
+.compare-val--right {
+  color: var(--wrapped-lime);
+  text-align: right;
+}
+
+.compare-divider {
+  font-size: 0.9rem;
+  color: #ff66b2;
+  font-weight: 700;
+}
+
+.swipe-left-hint {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.swipe-arrow {
+  display: inline-block;
+  color: var(--wrapped-lime);
+  font-size: 1rem;
+  animation: nudgeLeft 1.3s ease-in-out infinite;
+}
+
+@keyframes nudgeLeft {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-6px); }
+}
+
+/* Panel 2: Fotos juntas arriba + datos abajo */
 .soulmate-stage {
   width: 100%;
   display: flex;
   justify-content: center;
   margin-bottom: 14px;
-  cursor: pointer;
 }
 
 .soulmate-pair {
@@ -1371,21 +1535,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 22px;
-  transition: gap 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 24px;
+  transition: gap 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .soulmate-card {
   position: relative;
   margin: 0;
-  width: min(142px, 38vw);
-  height: min(188px, 24dvh);
-  border-radius: 16px;
+  width: min(146px, 39vw);
+  height: min(198px, 27dvh);
+  border-radius: 14px;
   overflow: hidden;
   background: #1a1a20;
-  border: 2px solid rgba(255, 255, 255, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.8s ease, border-color 0.8s ease;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.75s ease, border-color 0.75s ease;
 }
 
 .soulmate-card img {
@@ -1396,11 +1560,11 @@ body {
 }
 
 .soulmate-card--left {
-  transform: translateX(-10px) rotate(-4deg);
+  transform: translateX(-14px) rotate(-4deg);
 }
 
 .soulmate-card--right {
-  transform: translateX(10px) rotate(4deg);
+  transform: translateX(14px) rotate(4deg);
 }
 
 .soulmate-name-tag {
@@ -1413,7 +1577,6 @@ body {
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .soulmate-spark {
@@ -1421,97 +1584,50 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%) scale(0.4);
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: 1rem;
   opacity: 0;
   box-shadow: 0 8px 24px rgba(255, 75, 110, 0.65);
   pointer-events: none;
   z-index: 4;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
 }
 
-/* Estado final: ambas fotos se juntan al centro */
-.slide[data-type="soulmate"].is-merged .soulmate-pair {
+.soulmate-slider.is-merged .soulmate-pair {
   gap: 0px;
 }
 
-.slide[data-type="soulmate"].is-merged .soulmate-card--left {
-  transform: translateX(2px) rotate(0deg);
-  border-radius: 16px 0 0 16px;
-  border-color: rgba(200, 255, 50, 0.65);
+.soulmate-slider.is-merged .soulmate-card--left {
+  transform: translateX(1px) rotate(0deg);
+  border-radius: 14px 0 0 14px;
+  border-color: rgba(200, 255, 50, 0.6);
 }
 
-.slide[data-type="soulmate"].is-merged .soulmate-card--right {
-  transform: translateX(-2px) rotate(0deg);
-  border-radius: 0 16px 16px 0;
-  border-color: rgba(200, 255, 50, 0.65);
+.soulmate-slider.is-merged .soulmate-card--right {
+  transform: translateX(-1px) rotate(0deg);
+  border-radius: 0 14px 14px 0;
+  border-color: rgba(200, 255, 50, 0.6);
 }
 
-.slide[data-type="soulmate"].is-merged .soulmate-spark {
+.soulmate-slider.is-merged .soulmate-spark {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
 
-/* Tarjetas de perfil estilo Spotify Wrapped */
-.soulmate-traits {
-  width: 100%;
-  max-width: 330px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px;
-  margin-bottom: 14px;
-}
-
-.trait-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 8px;
-  background: #1b1b22;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.78rem;
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.slide--active .trait-chip {
-  animation: traitPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: calc(0.45s + var(--chip-delay, 0) * 0.14s);
-}
-
-@keyframes traitPop {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.trait-label {
-  color: rgba(255, 255, 255, 0.7);
-  font-weight: 500;
-}
-
-.trait-value {
-  color: var(--wrapped-lime);
-  font-weight: 700;
-}
-
-/* Revelación final: Esta es tu alma gemela */
 .soulmate-reveal {
+  margin-bottom: 12px;
   opacity: 0;
-  transform: translateY(16px) scale(0.94);
-  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(14px) scale(0.95);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.slide[data-type="soulmate"].is-merged .soulmate-reveal {
+.soulmate-slider.is-merged .soulmate-reveal {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
@@ -1519,14 +1635,54 @@ body {
 .soulmate-reveal-badge {
   display: inline-block;
   font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.25rem, 5.4vw, 1.58rem);
+  font-size: clamp(1.18rem, 5vw, 1.48rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: #0b0b0e;
   background: var(--wrapped-lime);
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 10px;
   box-shadow: 4px 4px 0 #ff66b2;
+}
+
+.soulmate-summary {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.summary-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.82rem;
+}
+
+.summary-label {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+
+.summary-val {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.soulmate-back-link {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
 }
 
 /* Video */

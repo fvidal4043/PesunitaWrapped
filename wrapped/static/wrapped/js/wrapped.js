@@ -541,38 +541,74 @@
     updateMusicButton();
   }
 
-  // Secuencia animada "Tu Alma Gemela" (Slide 4)
+  // Secuencia animada en 2 paneles horizontales "Tu Alma Gemela" (Slide 4)
   const soulmateTimers = new WeakMap();
+
+  function revealSoulmatePanel(slider) {
+    if (!slider) return;
+    slider.classList.add('is-revealed');
+    const existing = soulmateTimers.get(slider);
+    if (existing) clearTimeout(existing);
+    const timerId = setTimeout(() => {
+      slider.classList.add('is-merged');
+    }, 550);
+    soulmateTimers.set(slider, timerId);
+  }
+
+  function resetSoulmatePanel(slider) {
+    if (!slider) return;
+    const existing = soulmateTimers.get(slider);
+    if (existing) {
+      clearTimeout(existing);
+      soulmateTimers.delete(slider);
+    }
+    slider.classList.remove('is-revealed', 'is-merged');
+  }
 
   function syncSoulmateSequence(activeSlide) {
     slides.forEach((slide) => {
-      if (slide.dataset.type !== 'soulmate') return;
-      const existing = soulmateTimers.get(slide);
-      if (existing) {
-        clearTimeout(existing);
-        soulmateTimers.delete(slide);
-      }
-      slide.classList.remove('is-merged');
-      if (slide === activeSlide) {
-        const timerId = setTimeout(() => {
-          slide.classList.add('is-merged');
-        }, 2400);
-        soulmateTimers.set(slide, timerId);
-      }
+      const slider = slide.querySelector('.soulmate-slider');
+      if (!slider) return;
+      resetSoulmatePanel(slider);
     });
   }
 
-  document.querySelectorAll('.soulmate-stage').forEach((stage) => {
-    stage.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const slide = stage.closest('.slide');
-      if (!slide) return;
-      const existing = soulmateTimers.get(slide);
-      if (existing) {
-        clearTimeout(existing);
-        soulmateTimers.delete(slide);
+  document.querySelectorAll('.soulmate-slider').forEach((slider) => {
+    let sTouchX = 0;
+    let sTouchY = 0;
+
+    slider.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        sTouchX = e.touches[0].clientX;
+        sTouchY = e.touches[0].clientY;
       }
-      slide.classList.toggle('is-merged');
+    }, { passive: true });
+
+    slider.addEventListener('touchend', (e) => {
+      const dx = sTouchX - e.changedTouches[0].clientX;
+      const dy = sTouchY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
+        e.stopPropagation();
+        if (dx > 0) {
+          revealSoulmatePanel(slider);
+        } else {
+          resetSoulmatePanel(slider);
+        }
+      }
+    }, { passive: true });
+
+    slider.querySelectorAll('.js-reveal-soulmate').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        revealSoulmatePanel(slider);
+      });
+    });
+
+    slider.querySelectorAll('.js-back-compare').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetSoulmatePanel(slider);
+      });
     });
   });
 

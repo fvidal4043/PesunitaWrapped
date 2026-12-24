@@ -38,9 +38,26 @@ def _serialize_slides(slides):
                 for idx, item in enumerate(items)
             ],
         }
+        soulmate_photos = []
+        soulmate_rows = []
+        if slide.slide_type == Slide.TYPE_SOULMATE:
+            for item in items:
+                if item.get_image_url():
+                    soulmate_photos.append(item)
+                else:
+                    parts = [p.strip() for p in (item.display_value or '').split('|')]
+                    soulmate_rows.append({
+                        'emoji': item.emoji,
+                        'label': item.label,
+                        'left': parts[0] if len(parts) > 0 else '',
+                        'right': parts[1] if len(parts) > 1 else '',
+                    })
+
         serialized.append({
             'obj': slide,
             'items': items,
+            'soulmate_photos': soulmate_photos,
+            'soulmate_rows': soulmate_rows,
             'chart_json': json.dumps(chart_data),
         })
     return serialized

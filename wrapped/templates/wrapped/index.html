@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=16">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -284,37 +284,71 @@
               </div>
 
             {% elif slide.slide_type == 'soulmate' %}
-              {% if slide.subtitle %}
-                <p class="soulmate-intro anim-item">{{ slide.subtitle }}</p>
-              {% endif %}
-
-              <div class="soulmate-stage anim-item">
-                <div class="soulmate-pair">
-                  {% for item in entry.items %}
-                    {% if item.get_image_url %}
-                      <figure class="soulmate-card {% if forloop.first %}soulmate-card--left{% else %}soulmate-card--right{% endif %}">
-                        <img src="{{ item.get_image_url }}" alt="{{ item.label }}" loading="eager">
-                        <figcaption class="soulmate-name-tag">{{ item.label }}</figcaption>
-                      </figure>
+              <div class="soulmate-slider" id="soulmateSlider-{{ slide.id }}">
+                <div class="soulmate-track">
+                  <!-- Panel 1: Comparación sin fotos -->
+                  <div class="soulmate-panel soulmate-panel--compare">
+                    <h2 class="soulmate-compare-title anim-item">Match encontrado</h2>
+                    {% if slide.subtitle %}
+                      <p class="soulmate-intro anim-item">{{ slide.subtitle }}</p>
                     {% endif %}
-                  {% endfor %}
-                  <div class="soulmate-spark" aria-hidden="true">❤️</div>
-                </div>
-              </div>
 
-              <div class="soulmate-traits">
-                {% for item in entry.items %}
-                  {% if not item.get_image_url %}
-                    <div class="trait-chip" style="--chip-delay: {{ forloop.counter0 }};">
-                      <span class="trait-label">{% if item.emoji %}{{ item.emoji }} {% endif %}{{ item.label }}</span>
-                      <span class="trait-value">{{ item.display_value|default:item.value }}</span>
+                    <div class="compare-board anim-item">
+                      <div class="compare-header">
+                        <span class="compare-col-tag">Tú</span>
+                        <span class="compare-match-pill">100%</span>
+                        <span class="compare-col-tag compare-col-tag--alt">Match</span>
+                      </div>
+
+                      {% for row in entry.soulmate_rows %}
+                        <div class="compare-row" style="--row-delay: {{ forloop.counter0 }};">
+                          <span class="compare-row-label">{{ row.label }}</span>
+                          <div class="compare-row-values">
+                            <span class="compare-val compare-val--left">{{ row.left }}</span>
+                            <span class="compare-divider">↔</span>
+                            <span class="compare-val compare-val--right">{{ row.right }}</span>
+                          </div>
+                        </div>
+                      {% endfor %}
                     </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
 
-              <div class="soulmate-reveal">
-                <span class="soulmate-reveal-badge">{{ slide.title|default:"Esta es tu alma gemela" }}</span>
+                    <button type="button" class="swipe-left-hint js-reveal-soulmate anim-item">
+                      <span class="swipe-arrow">←</span> Desliza hacia la izquierda para descubrirlo
+                    </button>
+                  </div>
+
+                  <!-- Panel 2: Revelación de ambas fotos juntas + datos abajo -->
+                  <div class="soulmate-panel soulmate-panel--reveal">
+                    <div class="soulmate-stage">
+                      <div class="soulmate-pair">
+                        {% for photo in entry.soulmate_photos %}
+                          <figure class="soulmate-card {% if forloop.first %}soulmate-card--left{% else %}soulmate-card--right{% endif %}">
+                            <img src="{{ photo.get_image_url }}" alt="{{ photo.label }}" loading="eager">
+                            <figcaption class="soulmate-name-tag">{{ photo.label }}</figcaption>
+                          </figure>
+                        {% endfor %}
+                        <div class="soulmate-spark" aria-hidden="true">❤️</div>
+                      </div>
+                    </div>
+
+                    <div class="soulmate-reveal">
+                      <span class="soulmate-reveal-badge">{{ slide.title|default:"Esta es tu alma gemela" }}</span>
+                    </div>
+
+                    <div class="soulmate-summary">
+                      {% for row in entry.soulmate_rows %}
+                        <div class="summary-chip">
+                          <span class="summary-label">{{ row.label }}</span>
+                          <span class="summary-val">{{ row.left }} · {{ row.right }}</span>
+                        </div>
+                      {% endfor %}
+                    </div>
+
+                    <button type="button" class="soulmate-back-link js-back-compare">
+                      → Volver a comparar
+                    </button>
+                  </div>
+                </div>
               </div>
 
             {% elif slide.slide_type == 'video' %}
@@ -398,6 +432,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=15"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=16"></script>
 </body>
 </html>

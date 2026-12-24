@@ -87,23 +87,21 @@ class Command(BaseCommand):
             defaults={
                 'slide_type': Slide.TYPE_SOULMATE,
                 'theme': Slide.THEME_WRAP_SOULMATE,
-                'kicker': 'TU MATCH MUSICAL • 100%',
+                'kicker': 'TU ALMA GEMELA',
                 'title': 'Esta es tu alma gemela',
-                'subtitle': 'Alguien que escucha tus mismas canciones y siente exactamente igual que tú.',
+                'subtitle': 'Alguien que comparte tu misma sintonía este 2026.',
                 'static_image': '',
-                'static_audio': '',
+                'static_audio': 'audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
                 'is_published': True,
             },
         )
         slide4.items.all().delete()
         SlideItem.objects.bulk_create([
-            SlideItem(slide=slide4, order=1, label='Monita', static_image='images/slide4_alma1.jpeg'),
-            SlideItem(slide=slide4, order=2, label='Tu Novio', static_image='images/slide4_alma2.jpeg'),
-            SlideItem(slide=slide4, order=3, emoji='👤', label='Persona', display_value='Tu Novio'),
-            SlideItem(slide=slide4, order=4, emoji='♈', label='Signo', display_value='Por confirmar'),
-            SlideItem(slide=slide4, order=5, emoji='🎂', label='Edad', display_value='Por confirmar'),
-            SlideItem(slide=slide4, order=6, emoji='📍', label='Vive en', display_value='Por confirmar'),
-            SlideItem(slide=slide4, order=7, emoji='🎧', label='En común', display_value='The Smiths y boleros'),
+            SlideItem(slide=slide4, order=1, label='Génesis', static_image='images/slide4_alma1.jpeg'),
+            SlideItem(slide=slide4, order=2, label='Fabián', static_image='images/slide4_alma2.jpeg'),
+            SlideItem(slide=slide4, order=3, emoji='', label='Nombre', display_value='Génesis | Fabián'),
+            SlideItem(slide=slide4, order=4, emoji='', label='Signo', display_value='Tauro ♉ | Libra ♎'),
+            SlideItem(slide=slide4, order=5, emoji='', label='Edad', display_value='19 años | 20 años'),
         ])
 
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))
