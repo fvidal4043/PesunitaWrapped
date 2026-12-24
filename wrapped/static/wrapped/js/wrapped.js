@@ -22,15 +22,18 @@
     musicToggle.classList.remove('is-playing', 'is-waiting');
 
     if (!musicEnabled) {
-      musicToggle.textContent = '🔇 Silenciado';
+      musicToggle.textContent = '🔇';
+      musicToggle.title = 'Música silenciada';
       return;
     }
 
     if (audioActuallyPlaying) {
-      musicToggle.textContent = '🔊 Sonando';
+      musicToggle.textContent = '🔊';
+      musicToggle.title = 'Música sonando';
       musicToggle.classList.add('is-playing');
     } else {
-      musicToggle.textContent = '🔊 Activar música';
+      musicToggle.textContent = '🔊';
+      musicToggle.title = 'Activar sonido';
       musicToggle.classList.add('is-waiting');
     }
   }
@@ -87,6 +90,22 @@
       if (!musicEnabled) {
         audioActuallyPlaying = false;
         updateMusicButton();
+      }
+    });
+    audioEl.addEventListener('canplay', () => {
+      if (musicEnabled && audioEl.paused) {
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide || !activeSlide.querySelector('video.slide-video')) {
+          playAudioNow(resolveTargetAudioUrl(activeSlide));
+        }
+      }
+    });
+    window.addEventListener('load', () => {
+      if (musicEnabled && audioEl.paused) {
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide || !activeSlide.querySelector('video.slide-video')) {
+          playAudioNow(resolveTargetAudioUrl(activeSlide));
+        }
       }
     });
 
@@ -291,10 +310,6 @@
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       unlockAudioOnFirstGesture();
-      if (slides.length === 1) {
-        btn.textContent = '🎵 Escuchando...';
-        return;
-      }
       nextSlide();
     });
   });

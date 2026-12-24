@@ -19,9 +19,9 @@ class Command(BaseCommand):
             defaults={
                 'slide_type': Slide.TYPE_COVER,
                 'theme': Slide.THEME_WRAP_AURORA,
-                'kicker': 'NAVIDAD • EDICIÓN ESPECIAL',
+                'kicker': '',
                 'title': 'Bienvenida Monita a PesuñitaWrapped 2026',
-                'subtitle': 'Nuestro año en recuerdos, música y momentos juntos.',
+                'subtitle': 'Mi regalo especial para mi niña, a pesar de la distancia',
                 'static_image': 'images/PesuñaManos.jpeg',
                 'static_audio': 'audio/The Smiths - There Is A Light That Never Goes Out (Official Audio).mp3',
                 'is_published': True,
