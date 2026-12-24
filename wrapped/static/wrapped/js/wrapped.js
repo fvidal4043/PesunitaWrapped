@@ -291,6 +291,7 @@
 
   let pendingSeekTarget = 0;
   let currentTargetVolume = 0.5;
+  let isCinemaVideoPlaying = false;
 
   function applyStartTime(seconds) {
     if (!audioEl || seconds <= 0) return;
@@ -362,9 +363,9 @@
     }
   }
 
-  // Desbloqueo general tras abrir el regalo si hiciera falta
+  // Intenta reproducir al cargar si está desbloqueado, y reanuda tras cerrar videos
   function unlockAudioOnFirstGesture(e) {
-    if (!giftOpened) return;
+    if (!giftOpened || isCinemaVideoPlaying) return;
     if (e && e.target && e.target.closest && e.target.closest('#musicToggle')) return;
     if (!audioEl || !musicEnabled || (!audioEl.paused && !audioEl.muted)) return;
     const activeSlide = slides[currentIndex];
@@ -546,7 +547,7 @@
       return;
     }
 
-    if (musicEnabled && giftOpened) {
+    if (musicEnabled && giftOpened && !isCinemaVideoPlaying) {
       playAudioNow(
         resolveTargetAudioUrl(activeSlide),
         false,
@@ -595,8 +596,170 @@
     syncSoulmateSequence(activeSlide);
     syncMosaicSpotlights(activeSlide);
     syncBakeryFans(activeSlide);
+    syncCinemaSlides(activeSlide);
     updateMusicButton();
   }
+
+  // Top 3 Videos en Cinta de Cine (Slide 7)
+  function syncCinemaSlides(activeSlide) {
+    isCinemaVideoPlaying = false;
+    slides.forEach((slide) => {
+      const wrap = slide.querySelector('.cinema-wrap');
+      if (!wrap) return;
+      const modal = wrap.querySelector('.cinema-modal');
+      const player = wrap.querySelector('.cinema-player-video');
+      const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
+
+      if (modal) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+      if (player) {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+      }
+
+      thumbs.forEach((vid) => {
+        if (slide === activeSlide) {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    });
+  }
+
+  document.querySelectorAll('.cinema-wrap').forEach((wrap) => {
+    const slideEl = wrap.closest('.slide');
+    const frames = Array.from(wrap.querySelectorAll('.cinema-frame'));
+    const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
+    const modal = wrap.querySelector('.cinema-modal');
+    const player = wrap.querySelector('.cinema-player-video');
+    const closeBtn = wrap.querySelector('.cinema-modal-close');
+    const badgeEl = wrap.querySelector('.js-cinema-badge');
+    const partsWrap = wrap.querySelector('.js-cinema-parts');
+    const partBtns = Array.from(wrap.querySelectorAll('.cinema-part-btn'));
+
+    let activeClips = [];
+    let activeClipIdx = 0;
+    let activeLabel = '';
+
+    function playClipIndex(idx) {
+      if (!player || !activeClips.length) return;
+      activeClipIdx = Math.max(0, Math.min(idx, activeClips.length - 1));
+      partBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === activeClipIdx));
+
+      // Pausa la música de fondo inmediatamente antes de iniciar el video con audio
+      isCinemaVideoPlaying = true;
+      if (audioEl && !audioEl.paused) {
+        audioEl.pause();
+      }
+
+      player.src = activeClips[activeClipIdx];
+      player.muted = false;
+      player.play().catch(() => {});
+    }
+
+    function openCinemaFrame(frame) {
+      if (!modal || !player) return;
+      try {
+        activeClips = JSON.parse(frame.dataset.clips || '[]');
+      } catch {
+        activeClips = [];
+      }
+      if (!activeClips.length) return;
+
+      activeLabel = frame.dataset.label || `Top ${frame.dataset.rank || ''}`;
+      if (badgeEl) badgeEl.textContent = activeLabel;
+
+      if (partsWrap) {
+        partsWrap.hidden = activeClips.length <= 1;
+      }
+
+      // Pausa los thumbs en silencio para no competir en el teléfono
+      thumbs.forEach((v) => v.pause());
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      playClipIndex(0);
+    }
+
+    function closeCinemaModal() {
+      isCinemaVideoPlaying = false;
+      if (player) {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+      }
+      if (modal) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+      // Reactiva las miniaturas silenciosas de la cinta
+      if (slides[currentIndex] === slideEl) {
+        thumbs.forEach((v) => {
+          v.muted = true;
+          v.play().catch(() => {});
+        });
+        // Reanuda la música del slide si la música está activada
+        if (musicEnabled && audioEl) {
+          playAudioNow(
+            resolveTargetAudioUrl(slideEl),
+            false,
+            resolveTargetAudioStart(slideEl),
+            resolveTargetAudioVolume(slideEl)
+          );
+        }
+      }
+    }
+
+    frames.forEach((frame) => {
+      frame.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCinemaFrame(frame);
+      });
+    });
+
+    partBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.part);
+        if (!Number.isNaN(idx)) playClipIndex(idx);
+      });
+    });
+
+    if (player) {
+      player.addEventListener('play', () => {
+        isCinemaVideoPlaying = true;
+        if (audioEl && !audioEl.paused) {
+          audioEl.pause();
+        }
+      });
+
+      // Si es el #3 con 2 clips (3.1 y 3.2), pasa automáticamente del 3.1 al 3.2 al terminar
+      player.addEventListener('ended', () => {
+        if (activeClips.length > 1 && activeClipIdx < activeClips.length - 1) {
+          playClipIndex(activeClipIdx + 1);
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeCinemaModal();
+      });
+    }
+
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target === modal) closeCinemaModal();
+      });
+    }
+  });
 
   // Abanico de repostería (Slide 5.5) y guiño de Nachito asomándose
   const bakeryTimers = new WeakMap();

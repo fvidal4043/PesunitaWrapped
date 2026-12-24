@@ -185,4 +185,32 @@ class Command(BaseCommand):
             SlideItem(slide=slide6, order=2, label='Feliz', static_image='images/NachitoFeliz.png'),
         ])
 
+        slide7, _ = Slide.objects.update_or_create(
+            order=8,
+            defaults={
+                'slide_type': Slide.TYPE_CINEMA,
+                'theme': Slide.THEME_WRAP_CINEMA,
+                'kicker': '',
+                'title': 'Top 3 mejores videos',
+                'subtitle': 'Toca cualquier escena para verla con su audio',
+                'static_image': '',
+                'static_audio': 'audio/Fruto - MILO J & BZRP (Video Oficial).mp3',
+                'audio_start_seconds': 0,
+                'audio_volume': 0.45,
+                'is_published': True,
+            },
+        )
+        slide7.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(slide=slide7, order=1, label='Top 1', static_image='images/slide7_video1.mp4'),
+            SlideItem(slide=slide7, order=2, label='Top 2', static_image='images/slide7_video2.mp4'),
+            SlideItem(
+                slide=slide7,
+                order=3,
+                label='Top 3 (Doble nominado)',
+                static_image='images/slide7_video3.1.mp4',
+                display_value='images/slide7_video3.2.mp4',
+            ),
+        ])
+
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))

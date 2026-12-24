@@ -69,6 +69,7 @@ class Slide(models.Model):
     TYPE_MOSAIC = 'mosaic'
     TYPE_BAKERY = 'bakery'
     TYPE_NACHITO = 'nachito'
+    TYPE_CINEMA = 'cinema'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -85,6 +86,7 @@ class Slide(models.Model):
         (TYPE_MOSAIC, 'Mosaico de fotos interactivo'),
         (TYPE_BAKERY, 'Abanico de fotos con guiño'),
         (TYPE_NACHITO, 'Minijuego Nachito (Pou)'),
+        (TYPE_CINEMA, 'Top 3 Videos (Cinta de Cine)'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),
@@ -97,6 +99,7 @@ class Slide(models.Model):
     THEME_WRAP_SOULMATE = 'wrapped_soulmate'
     THEME_WRAP_NACHITO = 'wrapped_nachito'
     THEME_WRAP_BAKERY = 'wrapped_bakery'
+    THEME_WRAP_CINEMA = 'wrapped_cinema'
     THEME_SPOTIFY = 'spotify_neon'
     THEME_SUNSET = 'sunset_love'
     THEME_MIDNIGHT = 'midnight_gold'
@@ -112,6 +115,7 @@ class Slide(models.Model):
         (THEME_WRAP_SOULMATE, 'Wrapped 2026 Alma Gemela (Negro, Rosa y Lima)'),
         (THEME_WRAP_NACHITO, 'Wrapped 2026 Nachito (Crema Cálido y Pastel)'),
         (THEME_WRAP_BAKERY, 'Wrapped 2026 Repostería (Cacao, Rosa y Crema)'),
+        (THEME_WRAP_CINEMA, 'Wrapped 2026 Cine (Negro, Ámbar y Lima)'),
         (THEME_SUNSET, 'Atardecer Romántico (Coral y Morado)'),
         (THEME_SPOTIFY, 'Spotify Neón (Verde y Negro)'),
         (THEME_CHRISTMAS, 'Navidad Cálida (Rojo y Pino)'),

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=25">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=26">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -480,6 +480,72 @@
                 </aside>
               </div>
 
+            {% elif slide.slide_type == 'cinema' %}
+              <div class="cinema-header anim-item">
+                <h2 class="cinema-title">{{ slide.title|default:"Top 3 mejores videos" }}</h2>
+                {% if slide.subtitle %}
+                  <p class="cinema-subtitle">{{ slide.subtitle }}</p>
+                {% endif %}
+              </div>
+
+              <div class="cinema-wrap anim-item" id="cinemaWrap-{{ slide.id }}">
+                <div class="cinema-strip">
+                  <div class="film-sprockets film-sprockets--left" aria-hidden="true"></div>
+                  <div class="film-sprockets film-sprockets--right" aria-hidden="true"></div>
+
+                  {% for slot in entry.cinema_slots %}
+                    <button
+                      type="button"
+                      class="cinema-frame {% if slot.clips|length > 1 %}cinema-frame--double{% endif %}"
+                      data-clips="{{ slot.clips_json }}"
+                      data-rank="{{ slot.rank }}"
+                      data-label="{{ slot.label }}"
+                      aria-label="Reproducir {{ slot.label }}"
+                    >
+                      <span class="cinema-rank">#{{ slot.rank }}</span>
+                      {% if slot.clips|length > 1 %}
+                        <span class="cinema-nom-badge">2 nominados</span>
+                      {% endif %}
+                      <div class="cinema-thumb-grid">
+                        {% for clip_url in slot.clips %}
+                          <video
+                            class="cinema-thumb-video"
+                            src="{{ clip_url }}"
+                            muted
+                            loop
+                            playsinline
+                            webkit-playsinline
+                            preload="metadata"
+                          ></video>
+                        {% endfor %}
+                      </div>
+                      <span class="cinema-play-chip" aria-hidden="true">▶</span>
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <!-- Reproductor ampliado con audio original del video -->
+                <div class="cinema-modal" aria-hidden="true">
+                  <div class="cinema-modal-top">
+                    <span class="cinema-modal-badge js-cinema-badge">#1</span>
+                    <button type="button" class="cinema-modal-close" aria-label="Cerrar video">✕</button>
+                  </div>
+                  <div class="cinema-player-box">
+                    <video
+                      class="cinema-player-video"
+                      playsinline
+                      webkit-playsinline
+                      controls
+                      preload="auto"
+                    ></video>
+                  </div>
+                  <div class="cinema-part-tabs js-cinema-parts" hidden>
+                    <button type="button" class="cinema-part-btn is-active" data-part="0">Video 3.1</button>
+                    <button type="button" class="cinema-part-btn" data-part="1">Video 3.2</button>
+                  </div>
+                </div>
+              </div>
+
             {% elif slide.slide_type == 'video' %}
               <h2 class="slide-title anim-item">{{ slide.title }}</h2>
               <div class="video-card anim-item">
@@ -561,6 +627,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=25"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=26"></script>
 </body>
 </html>

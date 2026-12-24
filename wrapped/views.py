@@ -1,6 +1,7 @@
 import json
 
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
 from django.views.decorators.http import require_http_methods
 
 from .models import Slide, WrappedConfig
@@ -65,6 +66,22 @@ def _serialize_slides(slides):
             if not nachito_happy and len(items) > 1:
                 nachito_happy = items[1].get_image_url()
 
+        cinema_slots = []
+        if slide.slide_type == Slide.TYPE_CINEMA:
+            for idx, item in enumerate(items, start=1):
+                clips = []
+                if item.get_image_url():
+                    clips.append(item.get_image_url())
+                extra_path = (item.display_value or '').strip()
+                if extra_path:
+                    clips.append(static(extra_path.lstrip('/')))
+                cinema_slots.append({
+                    'rank': idx,
+                    'label': item.label,
+                    'clips': clips,
+                    'clips_json': json.dumps(clips),
+                })
+
         serialized.append({
             'obj': slide,
             'items': items,
@@ -72,6 +89,7 @@ def _serialize_slides(slides):
             'soulmate_rows': soulmate_rows,
             'nachito_neutral': nachito_neutral,
             'nachito_happy': nachito_happy,
+            'cinema_slots': cinema_slots,
             'chart_json': json.dumps(chart_data),
         })
     return serialized

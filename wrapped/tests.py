@@ -161,6 +161,32 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'Abi, baja tantito')
         self.assertContains(response, 'Something.mp3')
 
+    def test_cinema_slide_renders_top3_videos_and_fruto(self):
+        cinema = Slide.objects.create(
+            order=8,
+            slide_type=Slide.TYPE_CINEMA,
+            theme=Slide.THEME_WRAP_CINEMA,
+            title='Top 3 mejores videos',
+            static_audio='audio/Fruto - MILO J & BZRP (Video Oficial).mp3',
+        )
+        SlideItem.objects.create(slide=cinema, order=1, label='Top 1', static_image='images/slide7_video1.mp4')
+        SlideItem.objects.create(slide=cinema, order=2, label='Top 2', static_image='images/slide7_video2.mp4')
+        SlideItem.objects.create(
+            slide=cinema,
+            order=3,
+            label='Top 3 (Doble nominado)',
+            static_image='images/slide7_video3.1.mp4',
+            display_value='images/slide7_video3.2.mp4',
+        )
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Top 3 mejores videos')
+        self.assertContains(response, 'slide7_video1.mp4')
+        self.assertContains(response, 'slide7_video3.1.mp4')
+        self.assertContains(response, 'slide7_video3.2.mp4')
+        self.assertContains(response, '2 nominados')
+        self.assertContains(response, 'Fruto')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()
