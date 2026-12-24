@@ -4,21 +4,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>{{ config.title|default:"Nuestro Wrapped" }}</title>
+  <title>{{ config.title|default:"PesuñitaWrapped 2026" }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=4">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell">
-    <section class="slide slide--active theme-sunset_love lock-screen">
-      <div class="bg-blobs" aria-hidden="true">
-        <span class="blob blob-1"></span>
-        <span class="blob blob-2"></span>
+    <section class="slide slide--active theme-wrapped_aurora lock-screen">
+      <div class="wrapped-art" aria-hidden="true">
+        <div class="aurora-swirl"></div>
+        <div class="op-ring op-ring--tr"></div>
+        <div class="op-ring op-ring--bl"></div>
       </div>
       <div class="slide-inner lock-inner">
-        <span class="kicker anim-item">REGALO DE NAVIDAD {{ config.year_label }}</span>
+        <span class="kicker anim-item">REGALO DE NAVIDAD {{ config.year_label|default:"2026" }}</span>
         <h1 class="slide-title anim-item">Hola, {{ config.recipient_name }} ✨</h1>
         <p class="slide-subtitle anim-item">
           Preparamos un resumen especial de nuestro año. Ingresa la clave secreta para abrirlo.

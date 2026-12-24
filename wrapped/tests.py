@@ -23,6 +23,20 @@ class WrappedViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Salidas')
 
+    def test_cover_renders_persistent_audio_and_brand(self):
+        Slide.objects.create(
+            order=0,
+            slide_type=Slide.TYPE_COVER,
+            theme=Slide.THEME_WRAP_AURORA,
+            title='Bienvenida Monita a PesuñitaWrapped 2026',
+            static_image='images/PesuñaManos.jpeg',
+            static_audio='audio/The Smiths - There Is A Light That Never Goes Out (Official Audio).mp3',
+        )
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'PesuñitaWrapped')
+        self.assertContains(response, 'id="wrappedAudio"')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

@@ -4,20 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0c29">
-  <title>{{ config.title|default:"Nuestro Wrapped" }}</title>
+  <meta name="theme-color" content="#0b0b0e">
+  <title>{{ config.title|default:"PesuñitaWrapped 2026" }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=4">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
-    {% if config and config.background_music %}
-      <audio id="bgMusic" src="{{ config.background_music.url }}" loop preload="auto"></audio>
+    {% if has_any_audio %}
+      <audio
+        id="wrappedAudio"
+        src="{{ initial_audio_url }}"
+        data-default-src="{{ default_audio_url }}"
+        preload="auto"
+        loop
+      ></audio>
     {% endif %}
 
-    <!-- Barra superior de progreso estilo Stories -->
+    <!-- Barra superior estilo Spotify Wrapped -->
     <header class="top-hud">
       <div class="progress-track" id="progressTrack" aria-label="Progreso">
         {% for entry in slides %}
@@ -32,11 +38,18 @@
         {% endfor %}
       </div>
       <div class="hud-meta">
-        <span class="hud-brand">{{ config.year_label|default:"2026" }} WRAPPED</span>
+        <div class="hud-brand-wrap">
+          <span class="hud-logo-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+              <path d="M5 9.5c4.6-1.4 9.7-1.1 14 .9M6.2 13c3.8-1 8-.8 11.5.7M7.5 16.3c2.9-.7 6.1-.5 8.8.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="hud-brand">{{ config.title|default:"PesuñitaWrapped 2026" }}</span>
+        </div>
         <div class="hud-actions">
           {% if has_any_audio %}
-            <button type="button" id="musicToggle" class="hud-btn" aria-label="Activar o silenciar música">
-              🔇 Música
+            <button type="button" id="musicToggle" class="hud-btn is-waiting" aria-label="Activar o silenciar música">
+              🔊 Música
             </button>
           {% endif %}
           <span class="hud-counter" id="slideCounter">1 / {{ slides|length }}</span>
@@ -52,23 +65,25 @@
           class="slide theme-{{ slide.theme }} {% if forloop.first %}slide--active{% endif %}"
           data-index="{{ forloop.counter0 }}"
           data-type="{{ slide.slide_type }}"
+          data-audio-url="{{ slide.get_audio_url }}"
         >
-          <div class="bg-blobs" aria-hidden="true">
-            <span class="blob blob-1"></span>
-            <span class="blob blob-2"></span>
-            <span class="blob blob-3"></span>
+          <!-- Arte geométrico inspirado en Spotify Wrapped -->
+          <div class="wrapped-art" aria-hidden="true">
+            <div class="aurora-swirl"></div>
+            <div class="op-ring op-ring--tr"></div>
+            <div class="op-ring op-ring--bl"></div>
+            <svg class="squiggle-svg" viewBox="0 0 400 720" fill="none" preserveAspectRatio="none">
+              <path class="squiggle-path" d="M-40 110 C 90 40, 210 210, 430 95" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.32"/>
+              <path class="squiggle-path squiggle-path--delay" d="M-30 610 C 120 510, 280 690, 440 540" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.28"/>
+            </svg>
+            <span class="sparkle-star sparkle-1">✦</span>
+            <span class="sparkle-star sparkle-2">✦</span>
+            <span class="sparkle-star sparkle-3">✦</span>
           </div>
 
-          {% if slide.get_audio_url %}
-            <audio class="slide-audio" src="{{ slide.get_audio_url }}" loop preload="metadata"></audio>
-          {% endif %}
-
           {% if slide.slide_type == 'cover' %}
-            <div class="cover-particles" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
             <div class="cover-hearts" aria-hidden="true">
-              <span>❤️</span><span>💖</span><span>💕</span><span>🤍</span><span>❤️</span><span>💗</span><span>💕</span>
+              <span>❤️</span><span>💖</span><span>💕</span><span>🤍</span><span>❤️</span><span>💗</span><span>💕</span><span>💖</span>
             </div>
           {% endif %}
 
@@ -78,19 +93,31 @@
             {% endif %}
 
             {% if slide.slide_type == 'cover' %}
-              <div class="cover-badge anim-item">✨ {{ config.year_label|default:"2026" }}</div>
-              <h1 class="slide-title slide-title--hero hero-kinetic anim-item">{{ slide.title }}</h1>
+              {% if 'PesuñitaWrapped' in slide.title %}
+                <h1 class="cover-heading anim-item">
+                  <span class="cover-welcome">Bienvenida Monita a</span>
+                  <span class="cover-brand-lockup">
+                    <span class="brand-main">PesuñitaWrapped</span>
+                    <span class="brand-year">2026</span>
+                  </span>
+                </h1>
+              {% else %}
+                <h1 class="slide-title slide-title--hero hero-kinetic anim-item">{{ slide.title }}</h1>
+              {% endif %}
+
               {% if slide.subtitle %}
                 <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
               {% endif %}
+
               {% if slide.get_image_url %}
-                <div class="cover-avatar anim-item">
+                <div class="cover-photo-frame anim-item">
                   <img src="{{ slide.get_image_url }}" alt="{{ slide.title }}">
                 </div>
               {% endif %}
+
               <div class="cover-actions anim-item">
                 <button type="button" class="cta-btn js-next-slide">
-                  Empezar ↑
+                  {% if slides|length > 1 %}Empezar ↑{% else %}🔊 Toca para vivirlo{% endif %}
                 </button>
               </div>
 
@@ -206,7 +233,7 @@
         </section>
         {% endwith %}
       {% empty %}
-        <section class="slide slide--active theme-sunset_love">
+        <section class="slide slide--active theme-wrapped_aurora">
           <div class="slide-inner">
             <h1 class="slide-title">Aún no hay secciones</h1>
             <p class="slide-subtitle">Entra a <code>/admin</code> para agregar tus primeras fotos, videos y gráficos.</p>
@@ -226,6 +253,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=4"></script>
 </body>
 </html>

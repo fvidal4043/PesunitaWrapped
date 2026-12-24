@@ -92,6 +92,10 @@ class Slide(models.Model):
         (TYPE_LETTER, 'Carta / Mensaje final'),
     ]
 
+    THEME_WRAP_AURORA = 'wrapped_aurora'
+    THEME_WRAP_OP = 'wrapped_op_art'
+    THEME_WRAP_CREAM = 'wrapped_cream_pop'
+    THEME_WRAP_ICE = 'wrapped_ice_lime'
     THEME_SPOTIFY = 'spotify_neon'
     THEME_SUNSET = 'sunset_love'
     THEME_MIDNIGHT = 'midnight_gold'
@@ -100,6 +104,10 @@ class Slide(models.Model):
     THEME_OCEAN = 'ocean_mint'
 
     THEME_CHOICES = [
+        (THEME_WRAP_AURORA, 'Wrapped 2026 Aurora (Negro y Neón Holográfico)'),
+        (THEME_WRAP_OP, 'Wrapped 2026 Op-Art (Carbón, Lavanda y Lima)'),
+        (THEME_WRAP_CREAM, 'Wrapped 2026 Editorial (Crema, Negro y Coral)'),
+        (THEME_WRAP_ICE, 'Wrapped 2026 Hielo y Lima (Azul Cielo y Lima)'),
         (THEME_SUNSET, 'Atardecer Romántico (Coral y Morado)'),
         (THEME_SPOTIFY, 'Spotify Neón (Verde y Negro)'),
         (THEME_CHRISTMAS, 'Navidad Cálida (Rojo y Pino)'),

@@ -5,58 +5,108 @@
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
   const viewport = document.getElementById('slidesViewport');
-  const bgMusic = document.getElementById('bgMusic');
+  const audioEl = document.getElementById('wrappedAudio');
   const musicToggle = document.getElementById('musicToggle');
 
   if (!slides.length) return;
 
   let currentIndex = 0;
-  let musicEnabled = false;
-  let musicUnlocked = false;
+  let musicEnabled = true; // Siempre activa por defecto
+  let audioActuallyPlaying = false;
+  let currentTrackUrl = audioEl ? (audioEl.getAttribute('src') || '') : '';
+  const defaultTrackUrl = audioEl ? (audioEl.dataset.defaultSrc || '') : '';
   const chartInstances = new Map();
 
   function updateMusicButton() {
     if (!musicToggle) return;
-    musicToggle.textContent = musicEnabled ? '🔊 Música' : '🔇 Música';
+    musicToggle.classList.remove('is-playing', 'is-waiting');
+
+    if (!musicEnabled) {
+      musicToggle.textContent = '🔇 Silenciado';
+      return;
+    }
+
+    if (audioActuallyPlaying) {
+      musicToggle.textContent = '🔊 Sonando';
+      musicToggle.classList.add('is-playing');
+    } else {
+      musicToggle.textContent = '🔊 Activar música';
+      musicToggle.classList.add('is-waiting');
+    }
   }
 
-  function getActiveSlideAudio(slide) {
-    return slide ? slide.querySelector('audio.slide-audio') : null;
+  function resolveTargetAudioUrl(slide) {
+    if (!slide) return defaultTrackUrl || currentTrackUrl;
+    const slideTrack = (slide.dataset.audioUrl || '').trim();
+    if (slideTrack) return slideTrack;
+    // Mantiene la pista que ya viene sonando para que la música no se corte entre slides
+    return defaultTrackUrl || currentTrackUrl;
   }
 
-  function tryStartMusic() {
-    if (musicUnlocked) return;
+  function playAudioNow(targetUrl) {
+    if (!audioEl || !musicEnabled) return;
+    const urlToPlay = targetUrl || currentTrackUrl || defaultTrackUrl;
+    if (!urlToPlay) return;
+
+    if (currentTrackUrl !== urlToPlay) {
+      currentTrackUrl = urlToPlay;
+      audioEl.src = urlToPlay;
+    }
+
+    audioEl.volume = 0.45;
+    const playPromise = audioEl.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          audioActuallyPlaying = true;
+          updateMusicButton();
+        })
+        .catch(() => {
+          audioActuallyPlaying = false;
+          updateMusicButton();
+        });
+    }
+  }
+
+  // Intenta reproducir apenas carga la página; si el navegador bloquea autoplay,
+  // se desbloquea automáticamente en el primer toque/clic en cualquier parte.
+  function unlockAudioOnFirstGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#musicToggle')) return;
+    if (!audioEl || !musicEnabled || !audioEl.paused) return;
     const activeSlide = slides[currentIndex];
-    const targetAudio = getActiveSlideAudio(activeSlide) || bgMusic;
-    if (!targetAudio) return;
+    if (activeSlide && activeSlide.querySelector('video.slide-video')) return;
+    playAudioNow(resolveTargetAudioUrl(activeSlide));
+  }
 
-    targetAudio.volume = 0.4;
-    targetAudio.play().then(() => {
-      musicUnlocked = true;
-      musicEnabled = true;
+  if (audioEl) {
+    audioEl.addEventListener('play', () => {
+      audioActuallyPlaying = true;
       updateMusicButton();
-    }).catch(() => {
-      // El navegador aún requiere interacción directa
+    });
+    audioEl.addEventListener('pause', () => {
+      if (!musicEnabled) {
+        audioActuallyPlaying = false;
+        updateMusicButton();
+      }
+    });
+
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+      document.addEventListener(evtName, unlockAudioOnFirstGesture, { passive: true });
     });
   }
 
-  if (musicToggle) {
+  if (musicToggle && audioEl) {
     musicToggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      const activeSlide = slides[currentIndex];
-      const slideAudio = getActiveSlideAudio(activeSlide);
-      const targetAudio = slideAudio || bgMusic;
-
-      if (musicEnabled) {
-        if (slideAudio) slideAudio.pause();
-        if (bgMusic) bgMusic.pause();
+      if (musicEnabled && !audioEl.paused) {
         musicEnabled = false;
+        audioActuallyPlaying = false;
+        audioEl.pause();
       } else {
         musicEnabled = true;
-        musicUnlocked = true;
-        if (targetAudio && !activeSlide.querySelector('video.slide-video')) {
-          targetAudio.volume = 0.4;
-          targetAudio.play().catch(() => {});
+        const activeSlide = slides[currentIndex];
+        if (!activeSlide.querySelector('video.slide-video')) {
+          playAudioNow(resolveTargetAudioUrl(activeSlide));
         }
       }
       updateMusicButton();
@@ -141,19 +191,19 @@
           tooltip: {
             backgroundColor: 'rgba(15, 23, 42, 0.9)',
             titleColor: '#fff',
-            bodyColor: '#fde68a',
+            bodyColor: '#c8ff32',
           },
         },
         scales: isDonut
           ? {}
           : {
               x: {
-                ticks: { color: '#f8fafc', font: { family: 'Outfit', size: 11 } },
+                ticks: { color: '#f8fafc', font: { family: 'Space Grotesk', size: 11 } },
                 grid: { display: false },
               },
               y: {
                 beginAtZero: true,
-                ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Outfit', size: 11 } },
+                ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Space Grotesk', size: 11 } },
                 grid: { color: 'rgba(255,255,255,0.12)' },
               },
             },
@@ -174,29 +224,17 @@
           video.pause();
         }
       }
-
-      const slideAudio = getActiveSlideAudio(slide);
-      if (slideAudio) {
-        if (idx === currentIndex && musicEnabled) {
-          slideAudio.currentTime = 0;
-          slideAudio.volume = 0.4;
-          slideAudio.play().catch(() => {});
-        } else {
-          slideAudio.pause();
-        }
-      }
     });
 
+    if (!audioEl) return;
     const hasVideo = Boolean(activeSlide.querySelector('video.slide-video'));
-    const hasSlideAudio = Boolean(getActiveSlideAudio(activeSlide));
+    if (hasVideo) {
+      audioEl.pause();
+      return;
+    }
 
-    if (bgMusic) {
-      if ((hasVideo || hasSlideAudio) && !bgMusic.paused) {
-        bgMusic.pause();
-      } else if (!hasVideo && !hasSlideAudio && musicEnabled && bgMusic.paused) {
-        bgMusic.volume = 0.35;
-        bgMusic.play().catch(() => {});
-      }
+    if (musicEnabled) {
+      playAudioNow(resolveTargetAudioUrl(activeSlide));
     }
   }
 
@@ -228,16 +266,18 @@
     animateCountUp(activeSlide);
     renderChartIfNeeded(activeSlide);
     handleSlideMedia(activeSlide);
+    updateMusicButton();
   }
 
   function nextSlide() {
-    tryStartMusic();
+    unlockAudioOnFirstGesture();
     if (currentIndex < slides.length - 1) {
       goToSlide(currentIndex + 1);
     }
   }
 
   function prevSlide() {
+    unlockAudioOnFirstGesture();
     if (currentIndex > 0) {
       goToSlide(currentIndex - 1);
     }
@@ -250,6 +290,11 @@
   document.querySelectorAll('.js-next-slide').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      unlockAudioOnFirstGesture();
+      if (slides.length === 1) {
+        btn.textContent = '🎵 Escuchando...';
+        return;
+      }
       nextSlide();
     });
   });
@@ -286,6 +331,7 @@
     let touchStartY = 0;
     let touchStartX = 0;
     viewport.addEventListener('touchstart', (e) => {
+      unlockAudioOnFirstGesture();
       if (e.touches.length !== 1) return;
       touchStartY = e.touches[0].clientY;
       touchStartX = e.touches[0].clientX;
@@ -327,6 +373,6 @@
     }, { passive: true });
   }
 
-  // Inicializar primer slide
+  // Inicializar primer slide e intentar arrancar la música
   goToSlide(0);
 })();
