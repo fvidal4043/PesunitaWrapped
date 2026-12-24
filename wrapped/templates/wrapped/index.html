@@ -8,8 +8,8 @@
   <title>{{ config.title|default:"PesuñitaWrapped 2026" }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=31">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=32">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -123,18 +123,23 @@
           class="slide theme-{{ slide.theme }} {% if forloop.first %}slide--active is-gift-locked{% endif %}"
           data-index="{{ forloop.counter0 }}"
           data-type="{{ slide.slide_type }}"
+          data-theme="{{ slide.theme }}"
           data-audio-url="{{ slide.get_audio_url }}"
           data-audio-start="{{ slide.audio_start_seconds|stringformat:'g' }}"
           data-audio-volume="{{ slide.audio_volume|stringformat:'g' }}"
         >
-          <!-- Arte geométrico inspirado en Spotify Wrapped -->
+          <!-- Arte geométrico vivo inspirado en Spotify Wrapped 2025/2026 -->
           <div class="wrapped-art" aria-hidden="true">
             <div class="aurora-swirl"></div>
+            <div class="op-pattern op-pattern--tl"></div>
+            <div class="op-pattern op-pattern--br"></div>
             <div class="op-ring op-ring--tr"></div>
             <div class="op-ring op-ring--bl"></div>
+            <div class="wrapped-year-ghost">{{ config.year_label|default:"2026" }}</div>
             <svg class="squiggle-svg" viewBox="0 0 400 720" fill="none" preserveAspectRatio="none">
-              <path class="squiggle-path" d="M-40 110 C 90 40, 210 210, 430 95" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.32"/>
-              <path class="squiggle-path squiggle-path--delay" d="M-30 610 C 120 510, 280 690, 440 540" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.28"/>
+              <path class="squiggle-path squiggle-1" d="M-40 118 C 85 38, 220 218, 435 92" stroke-width="2.4" stroke-linecap="round"/>
+              <path class="squiggle-path squiggle-2" d="M-35 595 C 125 495, 275 685, 440 532" stroke-width="2.4" stroke-linecap="round"/>
+              <path class="squiggle-path squiggle-3" d="M318 -25 C 248 140, 418 260, 292 430 C 210 535, 370 630, 325 745" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
             <span class="sparkle-star sparkle-1">✦</span>
             <span class="sparkle-star sparkle-2">✦</span>
@@ -165,7 +170,7 @@
                   <span class="cover-welcome">Bienvenida Monita a</span>
                   <span class="cover-brand-lockup">
                     <span class="brand-main">PesuñitaWrapped</span>
-                    <span class="brand-year">2026</span>
+                    <span class="brand-year">{{ config.year_label|default:"2026" }}</span>
                   </span>
                 </h1>
               {% else %}
@@ -654,6 +659,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=31"></script></script></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=32"></script></script></script>
 </body>
 </html>

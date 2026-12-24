@@ -582,6 +582,16 @@
     if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
 
     const activeSlide = slides[currentIndex];
+    if (document.body) {
+      document.body.dataset.activeTheme = activeSlide.dataset.theme || '';
+    }
+    // Re-activa el trazado animado de las líneas en cada entrada de slide
+    const art = activeSlide.querySelector('.wrapped-art');
+    if (art) {
+      art.classList.remove('is-drawing');
+      void art.offsetWidth;
+      art.classList.add('is-drawing');
+    }
     if (phoneShell) {
       const isLight = activeSlide.classList.contains('theme-wrapped_cream_pop')
         || activeSlide.classList.contains('theme-wrapped_ice_lime')

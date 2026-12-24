@@ -37,6 +37,8 @@ class WrappedViewsTests(TestCase):
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'PesuñitaWrapped')
+        self.assertContains(response, 'wrapped-year-ghost')
+        self.assertContains(response, 'op-pattern')
         self.assertContains(response, 'Mi regalo especial para mi niña, a pesar de la distancia')
         self.assertNotContains(response, 'EDICIÓN ESPECIAL')
         self.assertContains(response, 'id="wrappedAudio"')

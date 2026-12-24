@@ -39,9 +39,46 @@ body {
   justify-content: center;
   min-height: 100dvh;
   background: radial-gradient(circle at 50% 20%, #161822 0%, #050507 75%);
+  transition: background 0.65s ease;
 }
 
-/* Contenedor tipo teléfono: pantalla completa en móvil, marco centrado 9:16 en PC */
+body[data-active-theme="wrapped_aurora"] {
+  background: radial-gradient(circle at 25% 20%, #123326 0%, #0b162c 45%, #050507 85%);
+}
+
+body[data-active-theme="wrapped_op_art"] {
+  background: radial-gradient(circle at 75% 25%, #272947 0%, #15151a 55%, #070709 90%);
+}
+
+body[data-active-theme="wrapped_cream_pop"] {
+  background: radial-gradient(circle at 50% 25%, #4a221d 0%, #1c1313 55%, #090808 90%);
+}
+
+body[data-active-theme="wrapped_soulmate"] {
+  background: radial-gradient(circle at 30% 25%, #3d1530 0%, #171812 55%, #070709 90%);
+}
+
+body[data-active-theme="wrapped_ice_lime"] {
+  background: radial-gradient(circle at 35% 20%, #193b59 0%, #142228 55%, #080b0e 90%);
+}
+
+body[data-active-theme="wrapped_bakery"] {
+  background: radial-gradient(circle at 60% 25%, #4a1e33 0%, #1d0f17 55%, #090608 90%);
+}
+
+body[data-active-theme="wrapped_nachito"] {
+  background: radial-gradient(circle at 50% 20%, #4b2d18 0%, #1f140d 55%, #090706 90%);
+}
+
+body[data-active-theme="wrapped_cinema"] {
+  background: radial-gradient(circle at 40% 20%, #2d210b 0%, #111116 55%, #050507 90%);
+}
+
+body[data-active-theme="wrapped_letter"] {
+  background: radial-gradient(circle at 50% 25%, #381732 0%, #140b19 55%, #060408 90%);
+}
+
+/* Contenedor adaptable a cualquier pantalla (móvil 100% y escritorio/tablet proporcional) */
 .phone-shell {
   position: relative;
   width: 100%;
@@ -50,12 +87,23 @@ body {
   background: #0b0b0e;
 }
 
+.phone-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
 @media (min-width: 540px) {
   .phone-shell {
-    width: min(430px, 94vw);
-    height: min(860px, 92dvh);
+    width: min(440px, 94vw, calc(94dvh * 0.52));
+    height: min(860px, 94dvh);
     border-radius: 32px;
-    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.16);
   }
 }
 
@@ -236,23 +284,23 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: calc(74px + env(safe-area-inset-top)) 20px calc(78px + env(safe-area-inset-bottom));
+  justify-content: flex-start;
+  padding: calc(68px + env(safe-area-inset-top)) 18px calc(52px + env(safe-area-inset-bottom));
   opacity: 0;
-  transform: translateY(100%);
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transform: translateY(100%) scale(0.96);
+  transition: transform 0.68s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.48s ease;
   pointer-events: none;
   overflow: hidden;
 }
 
 .slide.slide--prev {
   opacity: 0;
-  transform: translateY(-100%);
+  transform: translateY(-100%) scale(0.96);
 }
 
 .slide.slide--active {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   pointer-events: auto;
   z-index: 10;
 }
@@ -781,6 +829,143 @@ body {
   }
 }
 
+/* Patrones ópticos estilo Spotify Wrapped 2025/2026 */
+.op-pattern {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  opacity: 0.22;
+  pointer-events: none;
+  animation: patternDrift 9s ease-in-out infinite alternate;
+}
+
+.op-pattern--tl {
+  top: -28px;
+  left: -34px;
+  border-radius: 0 0 85px 0;
+}
+
+.op-pattern--br {
+  bottom: -28px;
+  right: -34px;
+  border-radius: 85px 0 0 0;
+  animation-delay: -4s;
+}
+
+@keyframes patternDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(8px, 10px) scale(1.06); }
+}
+
+.theme-wrapped_aurora .op-pattern {
+  opacity: 0.18;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(200, 255, 50, 0.5) 0 8px,
+    transparent 8px 20px
+  );
+}
+
+.theme-wrapped_op_art .op-pattern {
+  opacity: 0.28;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.7) 0 10px,
+    transparent 10px 22px
+  );
+}
+
+.theme-wrapped_cream_pop .op-pattern {
+  opacity: 0.22;
+  background-image:
+    linear-gradient(45deg, #141414 25%, transparent 25%),
+    linear-gradient(-45deg, #141414 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ff442b 75%),
+    linear-gradient(-45deg, transparent 75%, #ff442b 75%);
+  background-size: 26px 26px;
+  background-position: 0 0, 0 13px, 13px -13px, -13px 0;
+}
+
+.theme-wrapped_ice_lime .op-pattern {
+  opacity: 0.35;
+  background-image: radial-gradient(#c8ff32 5px, transparent 5.5px);
+  background-size: 22px 22px;
+}
+
+.theme-wrapped_soulmate .op-pattern {
+  opacity: 0.2;
+  background-image: radial-gradient(#ff66b2 4px, transparent 4.5px);
+  background-size: 20px 20px;
+}
+
+.theme-wrapped_bakery .op-pattern {
+  opacity: 0.18;
+  background-image: radial-gradient(#fde68a 4px, transparent 4.5px);
+  background-size: 24px 24px;
+}
+
+.theme-wrapped_nachito .op-pattern {
+  opacity: 0.18;
+  background-image: radial-gradient(#fb923c 4px, transparent 4.5px);
+  background-size: 24px 24px;
+}
+
+.theme-wrapped_cinema .op-pattern {
+  opacity: 0.16;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(245, 158, 11, 0.5) 0 6px,
+    transparent 6px 18px
+  );
+}
+
+.theme-wrapped_letter .op-pattern {
+  opacity: 0.16;
+  background-image: radial-gradient(#fde047 3.5px, transparent 4px);
+  background-size: 22px 22px;
+}
+
+/* 2026 gigante vertical contorneado de fondo estilo cartel Spotify Wrapped */
+.wrapped-year-ghost {
+  position: absolute;
+  left: -18px;
+  top: 52%;
+  transform: translateY(-50%) rotate(-90deg);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(6.2rem, 26vw, 8.8rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(200, 255, 50, 0.24);
+  opacity: 0.65;
+  pointer-events: none;
+  user-select: none;
+  animation: ghostFloat 8s ease-in-out infinite alternate;
+}
+
+.theme-wrapped_cream_pop .wrapped-year-ghost {
+  -webkit-text-stroke: 2.5px rgba(255, 68, 43, 0.24);
+}
+
+.theme-wrapped_ice_lime .wrapped-year-ghost {
+  -webkit-text-stroke: 2.5px rgba(14, 36, 68, 0.16);
+}
+
+.theme-wrapped_nachito .wrapped-year-ghost {
+  -webkit-text-stroke: 2px rgba(234, 88, 12, 0.16);
+}
+
+.theme-wrapped_op_art .wrapped-year-ghost {
+  -webkit-text-stroke: 2px rgba(152, 168, 255, 0.24);
+}
+
+@keyframes ghostFloat {
+  0% { transform: translateY(-50%) rotate(-90deg) translateX(0); }
+  100% { transform: translateY(-50%) rotate(-90deg) translateX(12px); }
+}
+
 /* Anillos concéntricos estilo Op-Art */
 .op-ring {
   position: absolute;
@@ -789,17 +974,17 @@ body {
   border-radius: 50%;
   background: repeating-radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.14) 0 10px,
+    rgba(255, 255, 255, 0.16) 0 10px,
     transparent 10px 22px
   );
-  opacity: 0.28;
-  animation: slowSpin 28s linear infinite;
+  opacity: 0.34;
+  animation: slowSpin 26s linear infinite;
 }
 
 .theme-wrapped_cream_pop .op-ring {
   background: repeating-radial-gradient(
     circle,
-    rgba(255, 59, 29, 0.2) 0 10px,
+    rgba(255, 59, 29, 0.24) 0 10px,
     transparent 10px 22px
   );
 }
@@ -807,7 +992,7 @@ body {
 .theme-wrapped_ice_lime .op-ring {
   background: repeating-radial-gradient(
     circle,
-    rgba(200, 255, 50, 0.55) 0 11px,
+    rgba(200, 255, 50, 0.65) 0 11px,
     rgba(59, 130, 246, 0.22) 11px 22px
   );
 }
@@ -833,21 +1018,37 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  color: currentColor;
 }
 
 .squiggle-path {
-  stroke-dasharray: 640;
-  stroke-dashoffset: 640;
+  stroke-dasharray: 820;
+  stroke-dashoffset: 820;
+  opacity: 0.68;
 }
 
+.squiggle-1 { stroke: var(--wrapped-lime); }
+.squiggle-2 { stroke: var(--wrapped-lavender); }
+.squiggle-3 { stroke: #ff66b2; }
+
+.theme-wrapped_cream_pop .squiggle-1 { stroke: #ff442b; }
+.theme-wrapped_cream_pop .squiggle-2 { stroke: #141414; opacity: 0.35; }
+.theme-wrapped_cream_pop .squiggle-3 { stroke: #84cc16; }
+
+.theme-wrapped_ice_lime .squiggle-1 { stroke: #c8ff32; opacity: 0.85; }
+.theme-wrapped_ice_lime .squiggle-2 { stroke: #0284c7; opacity: 0.45; }
+.theme-wrapped_ice_lime .squiggle-3 { stroke: #ff442b; opacity: 0.55; }
+
+.theme-wrapped_nachito .squiggle-1 { stroke: #fb923c; opacity: 0.55; }
+.theme-wrapped_nachito .squiggle-2 { stroke: #f43f5e; opacity: 0.42; }
+.theme-wrapped_nachito .squiggle-3 { stroke: #f59e0b; opacity: 0.45; }
+
+.slide--active .wrapped-art.is-drawing .squiggle-path,
 .slide--active .squiggle-path {
-  animation: drawSquiggle 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: drawSquiggle 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.slide--active .squiggle-path--delay {
-  animation-delay: 0.3s;
-}
+.slide--active .squiggle-2 { animation-delay: 0.18s; }
+.slide--active .squiggle-3 { animation-delay: 0.32s; }
 
 @keyframes drawSquiggle {
   to {
@@ -918,15 +1119,16 @@ body {
   }
 }
 
-/* Contenido interno centrado simétricamente */
+/* Contenido interno seguro y centrado en cualquier altura de pantalla */
 .slide-inner {
   position: relative;
   z-index: 2;
   width: 100%;
+  margin-block: auto;
+  padding-block: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
   max-height: 100%;
   overflow-y: auto;
@@ -939,11 +1141,11 @@ body {
 
 .anim-item {
   opacity: 0;
-  transform: translateY(28px) scale(0.96);
+  transform: translateY(32px) scale(0.95);
 }
 
 .slide--active .anim-item {
-  animation: wrappedReveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: wrappedReveal 0.72s cubic-bezier(0.19, 1, 0.22, 1) forwards;
 }
 
 .slide--active .anim-item:nth-child(1) { animation-delay: 0.06s; }
@@ -959,7 +1161,7 @@ body {
   }
 }
 
-/* Tipografía estilo Spotify Wrapped 2025/2026 */
+/* Tipografía estilizada y colorida estilo Spotify Wrapped 2025/2026 */
 .kicker {
   display: inline-block;
   font-size: 0.72rem;
@@ -976,16 +1178,16 @@ body {
 
 .slide-title {
   margin: 0 0 10px;
-  font-family: 'Archivo Black', 'Space Grotesk', sans-serif;
-  font-size: clamp(1.6rem, 6.2vw, 2.15rem);
-  font-weight: 400;
+  font-family: 'Syne', 'Archivo Black', sans-serif;
+  font-size: clamp(1.55rem, 6.2vw, 2.15rem);
+  font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .cover-heading {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -994,52 +1196,65 @@ body {
 }
 
 .cover-welcome {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1.25rem, 5vw, 1.55rem);
-  font-weight: 700;
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.18rem, 4.8vw, 1.48rem);
+  font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 50%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   text-wrap: balance;
 }
 
 .cover-brand-lockup {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 8px;
+  padding: 4px 8px;
   line-height: 0.96;
 }
 
 .brand-main {
+  position: relative;
+  z-index: 1;
   font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.75rem, 7.6vw, 2.35rem);
+  font-size: clamp(1.48rem, 6.6vw, 2.05rem);
   letter-spacing: -0.03em;
   color: #ffffff;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  background: #141418;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 4px 4px 0 #1ed760;
 }
 
 .brand-year {
+  position: relative;
+  z-index: 1;
   font-family: 'Barlow Condensed', sans-serif;
   font-style: italic;
   font-weight: 900;
   font-size: clamp(2.1rem, 8.8vw, 2.85rem);
   letter-spacing: -0.02em;
-  color: var(--wrapped-lime);
-  -webkit-text-stroke: 1.5px #0b0b0e;
-  text-shadow:
-    0 0 18px rgba(30, 215, 96, 0.55),
-    3px 3px 0 #141414;
+  background: linear-gradient(135deg, #c8ff32 0%, #38bdf8 55%, #ff85c0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(200, 255, 50, 0.45));
 }
 
 .slide-subtitle {
   margin: 0 0 14px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  line-height: 1.38;
-  color: var(--text-muted);
-  max-width: 32ch;
+  font-size: clamp(0.88rem, 3.6vw, 0.98rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #e9d5ff;
+  max-width: 31ch;
   text-wrap: balance;
 }
 
@@ -1299,27 +1514,35 @@ body {
 
 .gallery-caption {
   margin: 0;
-  padding: 0 8px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(0.96rem, 3.8vw, 1.08rem);
-  font-weight: 500;
-  line-height: 1.46;
+  padding: 2px 10px 2px 14px;
+  border-left: 3.5px solid var(--wrapped-lavender);
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(0.92rem, 3.6vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.44;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.94);
-  max-width: 31ch;
+  background: linear-gradient(95deg, #ffffff 0%, #c7d2fe 58%, #c8ff32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: left;
+  max-width: 30ch;
   text-wrap: balance;
 }
 
 /* Carrusel giratorio 3D con marco (Slide 3) */
 .carousel-message {
-  margin: 0 0 18px;
-  padding: 0 10px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1rem, 4.1vw, 1.14rem);
-  font-weight: 700;
-  line-height: 1.38;
+  margin: 0 0 16px;
+  padding: 2px 10px 2px 14px;
+  border-left: 4px solid #ff442b;
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(0.96rem, 3.9vw, 1.1rem);
+  font-weight: 800;
+  line-height: 1.36;
   letter-spacing: -0.02em;
-  color: var(--text-main);
+  color: #141414;
+  text-align: left;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
   max-width: 28ch;
   text-wrap: balance;
 }
@@ -1436,13 +1659,17 @@ body {
 }
 
 .soulmate-compare-title {
-  margin: 0 0 18px;
-  font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.5rem, 6.2vw, 2rem);
-  line-height: 1.08;
+  margin: 0 0 16px;
+  font-family: 'Syne', 'Archivo Black', sans-serif;
+  font-size: clamp(1.45rem, 6vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.06;
   letter-spacing: -0.02em;
-  color: #ffffff;
-  max-width: 22ch;
+  background: linear-gradient(90deg, #ffffff 0%, #ff85c0 55%, #c8ff32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  max-width: 20ch;
   text-wrap: balance;
 }
 
@@ -1738,14 +1965,16 @@ body {
 /* Mosaico 3x3 de platitos (Slide 5) */
 .mosaic-message {
   margin: 0 0 14px;
-  padding: 0 6px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(0.92rem, 3.6vw, 1.04rem);
-  font-weight: 700;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-  max-width: 34ch;
+  padding: 2px 10px 2px 14px;
+  border-left: 4px solid #0e2444;
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(0.88rem, 3.5vw, 1.02rem);
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: -0.015em;
+  color: #0e2444;
+  text-align: left;
+  max-width: 32ch;
   text-wrap: balance;
 }
 
@@ -1881,11 +2110,13 @@ body {
 
 .nachito-title {
   margin: 0 0 4px;
-  font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.5rem, 6.2vw, 1.95rem);
-  line-height: 1.08;
+  font-family: 'Syne', 'Archivo Black', sans-serif;
+  font-size: clamp(1.48rem, 6vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.06;
   letter-spacing: -0.02em;
   color: #1c1917;
+  text-shadow: 3px 3px 0 #fb923c;
 }
 
 .nachito-subtitle {
@@ -2278,14 +2509,19 @@ body {
 
 .bakery-caption {
   margin: 0 0 54px;
-  padding: 0 12px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(0.92rem, 3.6vw, 1.04rem);
-  font-weight: 500;
-  line-height: 1.44;
+  padding: 2px 10px 2px 14px;
+  border-left: 3.5px solid #fda4af;
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-size: clamp(0.88rem, 3.5vw, 1.02rem);
+  font-weight: 700;
+  line-height: 1.42;
   letter-spacing: -0.01em;
-  color: rgba(255, 247, 249, 0.94);
-  max-width: 31ch;
+  background: linear-gradient(95deg, #fff7f9 0%, #fda4af 55%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: left;
+  max-width: 30ch;
   text-wrap: balance;
 }
 
@@ -2373,11 +2609,15 @@ body {
 
 .cinema-title {
   margin: 0 0 4px;
-  font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.42rem, 6vw, 1.85rem);
-  line-height: 1.08;
+  font-family: 'Syne', 'Archivo Black', sans-serif;
+  font-size: clamp(1.42rem, 5.8vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.06;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  background: linear-gradient(90deg, #ffffff 0%, #c8ff32 55%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .cinema-subtitle {
@@ -2630,11 +2870,15 @@ body {
 
 .scratch-title {
   margin: 0 0 4px;
-  font-family: 'Archivo Black', sans-serif;
-  font-size: clamp(1.42rem, 6vw, 1.85rem);
-  line-height: 1.08;
+  font-family: 'Syne', 'Archivo Black', sans-serif;
+  font-size: clamp(1.42rem, 5.8vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.06;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  background: linear-gradient(90deg, #ffffff 0%, #fde047 52%, #fda4af 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .scratch-hint {
@@ -2918,4 +3162,60 @@ body {
   font-size: 0.88rem;
   font-weight: 700;
   color: #fecaca;
+}
+
+/* Adaptación universal para pantallas pequeñas, estrechas o bajas */
+@media (max-height: 700px) {
+  .slide {
+    padding: calc(60px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+  }
+  .cover-photo-frame {
+    width: min(210px, 56vw, 29dvh);
+    height: min(210px, 56vw, 29dvh);
+  }
+  .gallery-stage {
+    width: min(272px, 72vw);
+    height: min(345px, 46dvh);
+  }
+  .orbit-stage {
+    width: min(230px, 60vw);
+    height: min(305px, 41dvh);
+  }
+  .bakery-stage {
+    width: min(230px, 60vw);
+    height: min(305px, 40dvh);
+  }
+  .mosaic-grid {
+    gap: 6px;
+    width: min(295px, 80vw);
+  }
+  .mosaic-tile {
+    max-height: 13.5dvh;
+  }
+  .nachito-character {
+    width: min(206px, 54vw);
+    max-height: 41dvh;
+  }
+  .cinema-frame {
+    height: min(114px, 14.5dvh);
+  }
+  .scratch-card {
+    height: min(350px, 47dvh);
+  }
+}
+
+@media (max-width: 360px) {
+  .nachito-game {
+    grid-template-columns: 1fr 72px;
+  }
+  .hat-slot {
+    width: 60px;
+  }
+  .soulmate-card {
+    width: min(126px, 36vw);
+    height: min(166px, 23dvh);
+  }
+  .cinema-strip {
+    padding: 10px 18px;
+  }
 }
