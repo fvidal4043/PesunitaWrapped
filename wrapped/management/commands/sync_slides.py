@@ -82,4 +82,28 @@ class Command(BaseCommand):
             for idx in range(1, 8)
         ])
 
+        slide4, _ = Slide.objects.update_or_create(
+            order=4,
+            defaults={
+                'slide_type': Slide.TYPE_SOULMATE,
+                'theme': Slide.THEME_WRAP_SOULMATE,
+                'kicker': 'TU MATCH MUSICAL • 100%',
+                'title': 'Esta es tu alma gemela',
+                'subtitle': 'Alguien que escucha tus mismas canciones y siente exactamente igual que tú.',
+                'static_image': '',
+                'static_audio': '',
+                'is_published': True,
+            },
+        )
+        slide4.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(slide=slide4, order=1, label='Monita', static_image='images/slide4_alma1.jpeg'),
+            SlideItem(slide=slide4, order=2, label='Tu Novio', static_image='images/slide4_alma2.jpeg'),
+            SlideItem(slide=slide4, order=3, emoji='👤', label='Persona', display_value='Tu Novio'),
+            SlideItem(slide=slide4, order=4, emoji='♈', label='Signo', display_value='Por confirmar'),
+            SlideItem(slide=slide4, order=5, emoji='🎂', label='Edad', display_value='Por confirmar'),
+            SlideItem(slide=slide4, order=6, emoji='📍', label='Vive en', display_value='Por confirmar'),
+            SlideItem(slide=slide4, order=7, emoji='🎧', label='En común', display_value='The Smiths y boleros'),
+        ])
+
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=15">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -283,6 +283,40 @@
                 </div>
               </div>
 
+            {% elif slide.slide_type == 'soulmate' %}
+              {% if slide.subtitle %}
+                <p class="soulmate-intro anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+
+              <div class="soulmate-stage anim-item">
+                <div class="soulmate-pair">
+                  {% for item in entry.items %}
+                    {% if item.get_image_url %}
+                      <figure class="soulmate-card {% if forloop.first %}soulmate-card--left{% else %}soulmate-card--right{% endif %}">
+                        <img src="{{ item.get_image_url }}" alt="{{ item.label }}" loading="eager">
+                        <figcaption class="soulmate-name-tag">{{ item.label }}</figcaption>
+                      </figure>
+                    {% endif %}
+                  {% endfor %}
+                  <div class="soulmate-spark" aria-hidden="true">❤️</div>
+                </div>
+              </div>
+
+              <div class="soulmate-traits">
+                {% for item in entry.items %}
+                  {% if not item.get_image_url %}
+                    <div class="trait-chip" style="--chip-delay: {{ forloop.counter0 }};">
+                      <span class="trait-label">{% if item.emoji %}{{ item.emoji }} {% endif %}{{ item.label }}</span>
+                      <span class="trait-value">{{ item.display_value|default:item.value }}</span>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+
+              <div class="soulmate-reveal">
+                <span class="soulmate-reveal-badge">{{ slide.title|default:"Esta es tu alma gemela" }}</span>
+              </div>
+
             {% elif slide.slide_type == 'video' %}
               <h2 class="slide-title anim-item">{{ slide.title }}</h2>
               <div class="video-card anim-item">
@@ -364,6 +398,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=14"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=15"></script>
 </body>
 </html>

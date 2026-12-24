@@ -51,20 +51,6 @@ class WrappedConfig(models.Model):
         verbose_name = 'Configuración del Wrapped'
         verbose_name_plural = 'Configuración del Wrapped'
 
-    def get_image_url(self) -> str:
-        if self.image:
-            return self.image.url
-        if self.static_image:
-            return static(self.static_image.lstrip('/'))
-        return ''
-
-    def get_audio_url(self) -> str:
-        if self.audio:
-            return self.audio.url
-        if self.static_audio:
-            return static(self.static_audio.lstrip('/'))
-        return ''
-
     def __str__(self) -> str:
         return f'{self.title} ({self.recipient_name})'
 
@@ -79,6 +65,7 @@ class Slide(models.Model):
     TYPE_PHOTO = 'photo'
     TYPE_GALLERY = 'gallery'
     TYPE_CAROUSEL = 'carousel'
+    TYPE_SOULMATE = 'soulmate'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -91,6 +78,7 @@ class Slide(models.Model):
         (TYPE_PHOTO, 'Foto destacada'),
         (TYPE_GALLERY, 'Galería de fotos animada'),
         (TYPE_CAROUSEL, 'Carrusel giratorio de fotos'),
+        (TYPE_SOULMATE, 'Tu Alma Gemela (Match)'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),
@@ -100,6 +88,7 @@ class Slide(models.Model):
     THEME_WRAP_OP = 'wrapped_op_art'
     THEME_WRAP_CREAM = 'wrapped_cream_pop'
     THEME_WRAP_ICE = 'wrapped_ice_lime'
+    THEME_WRAP_SOULMATE = 'wrapped_soulmate'
     THEME_SPOTIFY = 'spotify_neon'
     THEME_SUNSET = 'sunset_love'
     THEME_MIDNIGHT = 'midnight_gold'
@@ -112,6 +101,7 @@ class Slide(models.Model):
         (THEME_WRAP_OP, 'Wrapped 2026 Op-Art (Carbón, Lavanda y Lima)'),
         (THEME_WRAP_CREAM, 'Wrapped 2026 Editorial (Crema, Negro y Coral)'),
         (THEME_WRAP_ICE, 'Wrapped 2026 Hielo y Lima (Azul Cielo y Lima)'),
+        (THEME_WRAP_SOULMATE, 'Wrapped 2026 Alma Gemela (Negro, Rosa y Lima)'),
         (THEME_SUNSET, 'Atardecer Romántico (Coral y Morado)'),
         (THEME_SPOTIFY, 'Spotify Neón (Verde y Negro)'),
         (THEME_CHRISTMAS, 'Navidad Cálida (Rojo y Pino)'),

@@ -537,8 +537,44 @@
     handleSlideMedia(activeSlide);
     syncGalleryAutoplay(activeSlide);
     syncOrbitCarousels(activeSlide);
+    syncSoulmateSequence(activeSlide);
     updateMusicButton();
   }
+
+  // Secuencia animada "Tu Alma Gemela" (Slide 4)
+  const soulmateTimers = new WeakMap();
+
+  function syncSoulmateSequence(activeSlide) {
+    slides.forEach((slide) => {
+      if (slide.dataset.type !== 'soulmate') return;
+      const existing = soulmateTimers.get(slide);
+      if (existing) {
+        clearTimeout(existing);
+        soulmateTimers.delete(slide);
+      }
+      slide.classList.remove('is-merged');
+      if (slide === activeSlide) {
+        const timerId = setTimeout(() => {
+          slide.classList.add('is-merged');
+        }, 2400);
+        soulmateTimers.set(slide, timerId);
+      }
+    });
+  }
+
+  document.querySelectorAll('.soulmate-stage').forEach((stage) => {
+    stage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const slide = stage.closest('.slide');
+      if (!slide) return;
+      const existing = soulmateTimers.get(slide);
+      if (existing) {
+        clearTimeout(existing);
+        soulmateTimers.delete(slide);
+      }
+      slide.classList.toggle('is-merged');
+    });
+  });
 
   // Carrusel giratorio 3D con marcos (Slide 3)
   const orbitTimers = new WeakMap();
