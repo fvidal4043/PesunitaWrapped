@@ -2257,22 +2257,22 @@ body {
   text-wrap: balance;
 }
 
-/* Guiño: solo la cabecita de Nachito asomándose por el borde derecho */
+/* Guiño: Nachito de cuerpo entero asomándose a un ladito */
 .nachito-peek {
   position: absolute;
-  right: -8px;
-  bottom: 13%;
+  right: 8px;
+  bottom: 44px;
   z-index: 16;
   pointer-events: auto;
   cursor: pointer;
-  transform-origin: right center;
-  transform: translateX(120%) rotate(-18deg);
+  transform-origin: bottom right;
+  transform: translateX(120%) rotate(-10deg);
   opacity: 0;
   transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s, opacity 0.45s ease 0.75s;
 }
 
 .slide--active .nachito-peek {
-  transform: translateX(0) rotate(-18deg);
+  transform: translateX(0) rotate(-10deg);
   opacity: 1;
 }
 
@@ -2281,26 +2281,16 @@ body {
 }
 
 @keyframes nachitoPeekWiggle {
-  0%, 100% { transform: translateX(0) rotate(-18deg); }
-  40% { transform: translateX(-10px) rotate(-26deg); }
-  75% { transform: translateX(-3px) rotate(-14deg); }
+  0%, 100% { transform: translateX(0) rotate(-10deg); }
+  40% { transform: translateX(-8px) rotate(-18deg) scale(1.06); }
+  75% { transform: translateX(-2px) rotate(-6deg); }
 }
 
-.nachito-peek-crop {
-  width: 96px;
-  height: 98px;
-  overflow: hidden;
-  filter: drop-shadow(-4px 6px 12px rgba(0, 0, 0, 0.45));
-}
-
-.nachito-peek-crop img {
-  width: 210px;
-  max-width: none;
+.nachito-peek-full {
+  width: 78px;
   height: auto;
-  position: relative;
-  left: -58px;
-  top: -11px;
   display: block;
+  filter: drop-shadow(-4px 8px 14px rgba(0, 0, 0, 0.5));
 }
 
 /* Video */

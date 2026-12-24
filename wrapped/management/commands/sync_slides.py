@@ -143,8 +143,8 @@ class Command(BaseCommand):
                 'kicker': '',
                 'title': '',
                 'subtitle': (
-                    'Además me llena de orgullo verte incursionando en repostería y ver lo feliz '
-                    'que te hace, además de los pasteles preciosos que estás haciendo, la neta la neta'
+                    'Además, me llena de orgullo verte incursionando en repostería y lo feliz '
+                    'que te hace, y ni hablar de los pasteles preciosos que estás haciendo, la neta, la neta.'
                 ),
                 'static_image': 'images/NachitoFeliz.png',
                 'static_audio': 'audio/The Beatles - Something.mp3',

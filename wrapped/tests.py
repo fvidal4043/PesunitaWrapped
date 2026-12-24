@@ -149,7 +149,7 @@ class WrappedViewsTests(TestCase):
             order=6,
             slide_type=Slide.TYPE_BAKERY,
             theme=Slide.THEME_WRAP_BAKERY,
-            subtitle='Además me llena de orgullo verte incursionando en repostería y ver lo feliz que te hace, además de los pasteles preciosos que estás haciendo, la neta la neta',
+            subtitle='Además, me llena de orgullo verte incursionando en repostería y lo feliz que te hace, y ni hablar de los pasteles preciosos que estás haciendo, la neta, la neta.',
             static_image='images/NachitoFeliz.png',
             static_audio='audio/The Beatles - Something.mp3',
         )
@@ -157,7 +157,7 @@ class WrappedViewsTests(TestCase):
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide5.5_1.jpeg')
-        self.assertContains(response, 'nachito-peek')
+        self.assertContains(response, 'nachito-peek-full')
         self.assertContains(response, 'Something.mp3')
 
     def test_access_code_redirects_to_lock(self):
