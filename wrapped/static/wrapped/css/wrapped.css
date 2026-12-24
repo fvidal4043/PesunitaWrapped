@@ -2642,14 +2642,19 @@ body {
   font-size: 0.86rem;
   font-weight: 500;
   color: #fde68a;
+  transition: opacity 0.35s ease;
+}
+
+.scratch-hint.is-hidden {
+  display: none;
 }
 
 .scratch-card {
   position: relative;
-  width: min(330px, 86vw);
-  height: min(410px, 53dvh);
+  width: min(334px, 86vw);
+  height: min(405px, 52dvh);
   border-radius: 20px;
-  background: rgba(255, 250, 245, 0.1);
+  background: rgba(24, 14, 32, 0.82);
   border: 1.5px solid rgba(253, 224, 71, 0.38);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
   overflow: hidden;

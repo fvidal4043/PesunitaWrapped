@@ -219,7 +219,7 @@ class Command(BaseCommand):
                 'slide_type': Slide.TYPE_SCRATCH_LETTER,
                 'theme': Slide.THEME_WRAP_LETTER,
                 'kicker': '',
-                'title': 'Una última sorpresa',
+                'title': 'Para mi monita tikitita',
                 'subtitle': 'Rasca con tu dedo para descubrir el mensaje',
                 'body_text': (
                     'Aquí irá tu carta larga y bonita de Navidad.\n\n'

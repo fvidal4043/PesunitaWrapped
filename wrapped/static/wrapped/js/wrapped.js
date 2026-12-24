@@ -715,7 +715,7 @@
       isScratching = false;
       card.classList.add('is-revealed');
 
-      if (hintEl) hintEl.textContent = 'Para ti, con todo mi corazón ✨';
+      if (hintEl) hintEl.classList.add('is-hidden');
       if (actionsEl) {
         actionsEl.hidden = false;
         actionsEl.style.display = 'block';
@@ -751,7 +751,7 @@
         sampled += 1;
         if (pixels[i] < 128) cleared += 1;
       }
-      if (sampled > 0 && cleared / sampled >= 0.56) {
+      if (sampled > 0 && cleared / sampled >= 0.36) {
         revealWholeCard();
       }
     }

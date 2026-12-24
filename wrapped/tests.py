@@ -193,12 +193,13 @@ class WrappedViewsTests(TestCase):
             order=9,
             slide_type=Slide.TYPE_SCRATCH_LETTER,
             theme=Slide.THEME_WRAP_LETTER,
-            title='Una última sorpresa',
+            title='Para mi monita tikitita',
             subtitle='Rasca con tu dedo para descubrir el mensaje',
             body_text='Texto temporal de prueba para rasca y gana.',
         )
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Para mi monita tikitita')
         self.assertContains(response, 'scratch-canvas')
         self.assertContains(response, 'Texto temporal de prueba para rasca y gana.')
 
