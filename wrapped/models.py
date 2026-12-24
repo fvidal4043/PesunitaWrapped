@@ -1,4 +1,5 @@
 from django.db import models
+from django.templatetags.static import static
 
 
 class WrappedConfig(models.Model):
@@ -49,6 +50,20 @@ class WrappedConfig(models.Model):
     class Meta:
         verbose_name = 'Configuración del Wrapped'
         verbose_name_plural = 'Configuración del Wrapped'
+
+    def get_image_url(self) -> str:
+        if self.image:
+            return self.image.url
+        if self.static_image:
+            return static(self.static_image.lstrip('/'))
+        return ''
+
+    def get_audio_url(self) -> str:
+        if self.audio:
+            return self.audio.url
+        if self.static_audio:
+            return static(self.static_audio.lstrip('/'))
+        return ''
 
     def __str__(self) -> str:
         return f'{self.title} ({self.recipient_name})'
@@ -117,6 +132,12 @@ class Slide(models.Model):
         help_text='Ej: días compartidos juntos',
     )
     image = models.ImageField('Foto', upload_to='slides/images/', blank=True, null=True)
+    static_image = models.CharField(
+        'Imagen en static/ (opcional)',
+        max_length=200,
+        blank=True,
+        help_text='Ej: images/foto1.jpg (si la pusiste en static/images/)',
+    )
     video = models.FileField(
         'Video (MP4)',
         upload_to='slides/videos/',
@@ -131,6 +152,12 @@ class Slide(models.Model):
         null=True,
         help_text='Si subes un MP3 aquí, sonará específicamente al entrar a esta sección.',
     )
+    static_audio = models.CharField(
+        'Canción en static/ (opcional)',
+        max_length=200,
+        blank=True,
+        help_text='Ej: audio/cancion1.mp3 (si la pusiste en static/audio/)',
+    )
     body_text = models.TextField(
         'Texto largo / Carta',
         blank=True,
@@ -142,6 +169,20 @@ class Slide(models.Model):
         ordering = ['order', 'id']
         verbose_name = 'Sección (Slide)'
         verbose_name_plural = 'Secciones (Slides)'
+
+    def get_image_url(self) -> str:
+        if self.image:
+            return self.image.url
+        if self.static_image:
+            return static(self.static_image.lstrip('/'))
+        return ''
+
+    def get_audio_url(self) -> str:
+        if self.audio:
+            return self.audio.url
+        if self.static_audio:
+            return static(self.static_audio.lstrip('/'))
+        return ''
 
     def __str__(self) -> str:
         return f'#{self.order} [{self.get_slide_type_display()}] {self.title}'
@@ -172,6 +213,20 @@ class SlideItem(models.Model):
         ordering = ['order', 'id']
         verbose_name = 'Elemento de gráfico / lista'
         verbose_name_plural = 'Elementos de gráfico / lista'
+
+    def get_image_url(self) -> str:
+        if self.image:
+            return self.image.url
+        if self.static_image:
+            return static(self.static_image.lstrip('/'))
+        return ''
+
+    def get_audio_url(self) -> str:
+        if self.audio:
+            return self.audio.url
+        if self.static_audio:
+            return static(self.static_audio.lstrip('/'))
+        return ''
 
     def __str__(self) -> str:
         return f'{self.label} ({self.value})'

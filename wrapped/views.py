@@ -73,7 +73,7 @@ def wrapped_home(request):
             return redirect('wrapped:lock')
 
     slides = list(Slide.objects.filter(is_published=True).prefetch_related('items'))
-    has_any_audio = bool(config and config.background_music) or any(bool(s.audio) for s in slides)
+    has_any_audio = bool(config and config.background_music) or any(bool(s.get_audio_url()) for s in slides)
     return render(request, 'wrapped/index.html', {
         'config': config,
         'slides': _serialize_slides(slides),

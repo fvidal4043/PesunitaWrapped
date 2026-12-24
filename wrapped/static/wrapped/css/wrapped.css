@@ -263,24 +263,87 @@ body {
 
 .anim-item {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(26px) scale(0.97);
+  filter: blur(4px);
 }
 
 .slide--active .anim-item {
-  animation: fadeUpItem 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeUpItem 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .slide--active .anim-item:nth-child(1) { animation-delay: 0.08s; }
-.slide--active .anim-item:nth-child(2) { animation-delay: 0.16s; }
-.slide--active .anim-item:nth-child(3) { animation-delay: 0.24s; }
-.slide--active .anim-item:nth-child(4) { animation-delay: 0.32s; }
-.slide--active .anim-item:nth-child(5) { animation-delay: 0.40s; }
+.slide--active .anim-item:nth-child(2) { animation-delay: 0.18s; }
+.slide--active .anim-item:nth-child(3) { animation-delay: 0.30s; }
+.slide--active .anim-item:nth-child(4) { animation-delay: 0.42s; }
+.slide--active .anim-item:nth-child(5) { animation-delay: 0.52s; }
 
 @keyframes fadeUpItem {
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
+}
+
+/* Partículas y animaciones fluidas de portada */
+.slide[data-type="cover"] {
+  background-size: 160% 160%;
+  animation: coverGradientShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes coverGradientShift {
+  0% { background-position: 0% 20%; }
+  100% { background-position: 100% 80%; }
+}
+
+.cover-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cover-particles span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 12px rgba(253, 230, 138, 0.8);
+  animation: floatSparkle 7s ease-in-out infinite;
+}
+
+.cover-particles span:nth-child(1) { top: 18%; left: 16%; animation-delay: 0s; }
+.cover-particles span:nth-child(2) { top: 28%; left: 82%; animation-delay: 1.2s; width: 8px; height: 8px; }
+.cover-particles span:nth-child(3) { top: 62%; left: 14%; animation-delay: 2.4s; }
+.cover-particles span:nth-child(4) { top: 72%; left: 78%; animation-delay: 0.8s; width: 5px; height: 5px; }
+.cover-particles span:nth-child(5) { top: 42%; left: 88%; animation-delay: 3.1s; }
+.cover-particles span:nth-child(6) { top: 82%; left: 32%; animation-delay: 1.9s; width: 7px; height: 7px; }
+
+@keyframes floatSparkle {
+  0%, 100% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-18px) scale(1.25);
+    opacity: 1;
+  }
+}
+
+.hero-kinetic {
+  background: linear-gradient(135deg, #ffffff 0%, #fde68a 55%, #ffffff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fadeUpItem 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards, shimmerText 6s ease-in-out infinite;
+}
+
+@keyframes shimmerText {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
 }
 
 .kicker {
@@ -355,8 +418,18 @@ body {
   background: #ffffff;
   color: #111827;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  transition: transform 0.15s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.25s ease;
+  animation: ctaPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes ctaPulse {
+  0%, 100% {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 10px rgba(255, 255, 255, 0);
+  }
 }
 
 .cta-btn:active {

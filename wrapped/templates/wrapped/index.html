@@ -59,8 +59,14 @@
             <span class="blob blob-3"></span>
           </div>
 
-          {% if slide.audio %}
-            <audio class="slide-audio" src="{{ slide.audio.url }}" loop preload="metadata"></audio>
+          {% if slide.get_audio_url %}
+            <audio class="slide-audio" src="{{ slide.get_audio_url }}" loop preload="metadata"></audio>
+          {% endif %}
+
+          {% if slide.slide_type == 'cover' %}
+            <div class="cover-particles" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
           {% endif %}
 
           <div class="slide-inner">
@@ -70,13 +76,13 @@
 
             {% if slide.slide_type == 'cover' %}
               <div class="cover-badge anim-item">✨ {{ config.year_label|default:"2026" }}</div>
-              <h1 class="slide-title slide-title--hero anim-item">{{ slide.title }}</h1>
+              <h1 class="slide-title slide-title--hero hero-kinetic anim-item">{{ slide.title }}</h1>
               {% if slide.subtitle %}
                 <p class="slide-subtitle anim-item">{{ slide.subtitle }}</p>
               {% endif %}
-              {% if slide.image %}
+              {% if slide.get_image_url %}
                 <div class="cover-avatar anim-item">
-                  <img src="{{ slide.image.url }}" alt="{{ slide.title }}">
+                  <img src="{{ slide.get_image_url }}" alt="{{ slide.title }}">
                 </div>
               {% endif %}
               <div class="cover-actions anim-item">
@@ -124,8 +130,8 @@
             {% elif slide.slide_type == 'photo' %}
               <h2 class="slide-title anim-item">{{ slide.title }}</h2>
               <div class="polaroid-card anim-item">
-                {% if slide.image %}
-                  <img src="{{ slide.image.url }}" alt="{{ slide.title }}" loading="lazy">
+                {% if slide.get_image_url %}
+                  <img src="{{ slide.get_image_url }}" alt="{{ slide.title }}" loading="lazy">
                 {% else %}
                   <div class="media-placeholder">📷 Sube una foto desde /admin</div>
                 {% endif %}
