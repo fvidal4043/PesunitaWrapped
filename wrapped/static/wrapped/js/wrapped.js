@@ -12,6 +12,12 @@
   const cdHours = document.getElementById('cdHours');
   const cdMins = document.getElementById('cdMins');
   const cdSecs = document.getElementById('cdSecs');
+  const giftSecretBtn = document.getElementById('giftSecretBtn');
+  const giftSecretModal = document.getElementById('giftSecretModal');
+  const giftSecretForm = document.getElementById('giftSecretForm');
+  const giftSecretInput = document.getElementById('giftSecretInput');
+  const giftSecretCancel = document.getElementById('giftSecretCancel');
+  const giftSecretError = document.getElementById('giftSecretError');
   const giftCrackHole = document.getElementById('giftCrackHole');
   const giftCrackLine = document.getElementById('giftCrackLine');
   const giftTearGlow = document.getElementById('giftTearGlow');
@@ -2252,6 +2258,8 @@
     if (giftOpened || !giftOverlay) return;
     giftOpened = true;
     isUnwrappingTransition = true;
+    if (giftSecretModal) giftSecretModal.hidden = true;
+    if (giftSecretBtn) giftSecretBtn.hidden = true;
     updateTearVisuals(100);
     giftOverlay.classList.remove('is-intense');
     if (giftTearGlow) giftTearGlow.style.opacity = '';
@@ -2438,6 +2446,7 @@
     }
 
     giftOverlay.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.gift-secret-btn, .gift-secret-modal')) return;
       isPressing = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -2445,6 +2454,7 @@
     });
 
     giftOverlay.addEventListener('pointermove', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.gift-secret-btn, .gift-secret-modal')) return;
       if (!isPressing && e.pointerType === 'mouse') return;
       if (giftOpened || isTimerLocked) return;
       if (!isPressing) {
@@ -2477,12 +2487,83 @@
     });
 
     giftOverlay.addEventListener('keydown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.gift-secret-btn, .gift-secret-modal')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
         addTear(5, 0, 0, true);
       }
     });
+
+    if (giftSecretBtn && giftSecretModal) {
+      giftSecretBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+      giftSecretBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (giftSecretError) giftSecretError.hidden = true;
+        giftSecretModal.hidden = false;
+        if (giftSecretInput) {
+          giftSecretInput.value = '';
+          setTimeout(() => giftSecretInput.focus(), 40);
+        }
+      });
+
+      const closeSecretModal = (e) => {
+        if (e) e.stopPropagation();
+        giftSecretModal.hidden = true;
+      };
+
+      if (giftSecretCancel) {
+        giftSecretCancel.addEventListener('click', closeSecretModal);
+      }
+      giftSecretModal.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+      giftSecretModal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target === giftSecretModal) closeSecretModal();
+      });
+      giftSecretModal.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSecretModal(e);
+      });
+    }
+
+    if (giftSecretForm) {
+      giftSecretForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!giftSecretInput) return;
+        const codeVal = giftSecretInput.value.trim();
+        if (!codeVal) return;
+
+        ensureSfxContext();
+        primeAudioSilently();
+
+        try {
+          const resp = await fetch(giftSecretForm.action, {
+            method: 'POST',
+            body: new FormData(giftSecretForm),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ok) {
+            if (giftSecretModal) giftSecretModal.hidden = true;
+            unlockGiftFromTimer();
+            openGift();
+            return;
+          }
+          if (giftSecretError) {
+            giftSecretError.textContent = data.error || 'Clave incorrecta.';
+            giftSecretError.hidden = false;
+          }
+          giftSecretInput.select();
+        } catch (err) {
+          giftSecretForm.submit();
+        }
+      });
+    }
   }
 
   goToSlide(0);

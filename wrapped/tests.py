@@ -1,5 +1,8 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -217,14 +220,50 @@ class WrappedViewsTests(TestCase):
         self.config.unlock_at = timezone.now() + timedelta(hours=2)
         self.config.save()
 
+        # Incluso si tiene sesión staff abierta en el navegador, el timer se muestra
+        user_model = get_user_model()
+        staff = user_model.objects.create_user(
+            username='admin_test',
+            password='secret',
+            is_staff=True,
+        )
+        self.client.force_login(staff)
+
         locked_resp = self.client.get(reverse('wrapped:home'))
         self.assertEqual(locked_resp.status_code, 200)
         self.assertContains(locked_resp, 'data-timer-locked="1"')
         self.assertContains(locked_resp, 'giftCountdownBox')
+        self.assertContains(locked_resp, 'giftSecretBtn')
 
         preview_resp = self.client.get(reverse('wrapped:home') + '?preview=1')
         self.assertEqual(preview_resp.status_code, 200)
         self.assertContains(preview_resp, 'data-timer-locked="0"')
+
+    def test_gift_secret_password_unlocks_timer_and_sync_uses_bolivia_tz(self):
+        self.config.unlock_at = timezone.now() + timedelta(hours=2)
+        self.config.save()
+
+        bad_resp = self.client.post(
+            reverse('wrapped:timer_unlock'),
+            {'code': 'incorrecta'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(bad_resp.status_code, 403)
+        self.assertContains(self.client.get(reverse('wrapped:home')), 'data-timer-locked="1"')
+
+        ok_resp = self.client.post(
+            reverse('wrapped:timer_unlock'),
+            {'code': 'Pesuña'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(ok_resp.status_code, 200)
+        self.assertJSONEqual(ok_resp.content, {'ok': True})
+        self.assertContains(self.client.get(reverse('wrapped:home')), 'data-timer-locked="0"')
+
+        call_command('sync_slides')
+        synced_cfg = WrappedConfig.objects.get(id=1)
+        expected_bolivia = datetime(2026, 12, 24, 23, 59, 0, tzinfo=ZoneInfo('America/La_Paz'))
+        self.assertEqual(synced_cfg.unlock_at, expected_bolivia)
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'

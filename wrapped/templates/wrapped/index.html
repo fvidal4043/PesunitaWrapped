@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=34">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=35">
   <link rel="stylesheet" href="{% static 'wrapped/css/wrapped-2026.css' %}?v=2">
 </head>
 <body class="wrapped-body">
@@ -108,6 +108,37 @@
               ¡Frota o toca rápido para romper el regalo!
             {% endif %}
           </div>
+        </div>
+
+        <button
+          type="button"
+          class="gift-secret-btn"
+          id="giftSecretBtn"
+          aria-label="Acceso con clave"
+        ></button>
+
+        <div class="gift-secret-modal" id="giftSecretModal" hidden role="dialog" aria-modal="true" aria-label="Ingresar clave secreta">
+          <form class="gift-secret-card" id="giftSecretForm" method="post" action="{% url 'wrapped:timer_unlock' %}">
+            {% csrf_token %}
+            <p class="gift-secret-title">Clave de acceso</p>
+            <input
+              type="password"
+              name="code"
+              id="giftSecretInput"
+              class="gift-secret-input"
+              placeholder="Escribe la clave..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              required
+            >
+            <p class="gift-secret-error" id="giftSecretError" hidden></p>
+            <div class="gift-secret-actions">
+              <button type="button" class="gift-secret-cancel" id="giftSecretCancel">Cancelar</button>
+              <button type="submit" class="gift-secret-submit">Entrar</button>
+            </div>
+          </form>
         </div>
 
         <div class="gift-particles-layer" id="giftParticlesLayer" aria-hidden="true"></div>
@@ -691,6 +722,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=34"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=35"></script>
 </body>
 </html>

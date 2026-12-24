@@ -1,9 +1,12 @@
 import json
+import unicodedata
 
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import Slide, WrappedConfig
 
@@ -130,8 +133,8 @@ def wrapped_home(request):
 
     now = timezone.now()
     unlock_at = config.unlock_at if config else None
-    bypass_timer = request.GET.get('preview') == '1' or (
-        request.user.is_authenticated and request.user.is_staff
+    bypass_timer = request.GET.get('preview') == '1' or bool(
+        request.session.get('timer_bypassed')
     )
     is_timer_locked = bool(unlock_at and now < unlock_at and not bypass_timer)
 
@@ -145,3 +148,23 @@ def wrapped_home(request):
         'unlock_at_ms': str(int(unlock_at.timestamp() * 1000)) if unlock_at else '0',
         'server_now_ms': str(int(now.timestamp() * 1000)),
     })
+
+
+@csrf_exempt
+@require_POST
+def timer_unlock(request):
+    entered = unicodedata.normalize(
+        'NFC',
+        (request.POST.get('code') or '').strip(),
+    ).lower()
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    if entered == 'pesuña':
+        request.session['timer_bypassed'] = True
+        if is_ajax:
+            return JsonResponse({'ok': True})
+        return redirect('wrapped:home')
+
+    if is_ajax:
+        return JsonResponse({'ok': False, 'error': 'Clave incorrecta.'}, status=403)
+    return redirect('wrapped:home')

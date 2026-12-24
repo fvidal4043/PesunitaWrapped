@@ -17,7 +17,7 @@ class Command(BaseCommand):
         config.year_label = '2026'
         config.unlock_at = timezone.make_aware(
             datetime(2026, 12, 24, 23, 59, 0),
-            ZoneInfo('America/Santiago'),
+            ZoneInfo('America/La_Paz'),
         )
         config.is_active = True
         config.save()
