@@ -717,7 +717,7 @@
       const touchEndX = e.changedTouches[0].clientX;
       const deltaY = touchStartY - touchEndY;
       const deltaX = touchStartX - touchEndX;
-      if (Math.abs(deltaY) > 45 && Math.abs(deltaY) > Math.abs(deltaX)) {
+      if (Math.abs(deltaY) > 32 && Math.abs(deltaY) > Math.abs(deltaX)) {
         if (deltaY > 0) nextSlide();
         else prevSlide();
       }

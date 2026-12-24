@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=13">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -246,9 +246,6 @@
                   {% empty %}
                     <div class="media-placeholder">📷 Agrega fotos en static/images/</div>
                   {% endfor %}
-                  <div class="gallery-counter-pill">
-                    <span class="js-gallery-index">1</span> / {{ entry.items|length }}
-                  </div>
                 </div>
                 {% if entry.items|length > 1 %}
                   <div class="gallery-dots" aria-label="Fotos">
@@ -339,17 +336,15 @@
       {% endfor %}
     </main>
 
-    <!-- Controles inferiores táctiles -->
+    <!-- Indicador inferior de deslizamiento -->
     {% if slides|length > 1 %}
       <footer class="bottom-nav">
-        <button type="button" id="prevBtn" class="nav-pill" aria-label="Anterior">↓ Atrás</button>
-        <span class="nav-hint">Toca o desliza hacia arriba</span>
-        <button type="button" id="nextBtn" class="nav-pill nav-pill--primary" aria-label="Siguiente">Subir ↑</button>
+        <span class="nav-hint">Desliza hacia arriba o hacia abajo</span>
       </footer>
     {% endif %}
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=12"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=13"></script>
 </body>
 </html>
