@@ -2,8 +2,6 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
   const progressSegments = Array.from(document.querySelectorAll('.progress-segment'));
   const counterEl = document.getElementById('slideCounter');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
   const phoneShell = document.getElementById('wrappedApp');
   const viewport = document.getElementById('slidesViewport');
   const audioEl = document.getElementById('wrappedAudio');
@@ -22,6 +20,7 @@
   let audioActuallyPlaying = false;
   let audioPrimed = false;
   let giftOpened = !giftOverlay;
+  let isUnwrappingTransition = false;
   let currentTrackUrl = audioEl ? (audioEl.getAttribute('src') || '') : '';
   const defaultTrackUrl = audioEl ? (audioEl.dataset.defaultSrc || '') : '';
   const chartInstances = new Map();
@@ -289,15 +288,28 @@
     return Math.max(0.05, Math.min(1, raw));
   }
 
-  let pendingSeekTarget = 0;
+  let pendingSeekTarget = -1;
   let currentTargetVolume = 0.5;
   let isCinemaVideoPlaying = false;
+  let activeFadeId = null;
+  let audioPlayInFlight = false;
 
-  function applyStartTime(seconds) {
-    if (!audioEl || seconds <= 0) return;
+  function stopAudioFade() {
+    if (activeFadeId) {
+      clearInterval(activeFadeId);
+      activeFadeId = null;
+    }
+  }
+
+  function applyStartTime(seconds, forceZero = false) {
+    if (!audioEl) return;
+    if (!forceZero && seconds <= 0) return;
+    const target = Math.max(0, seconds);
     try {
-      audioEl.currentTime = seconds;
-      pendingSeekTarget = 0;
+      audioEl.currentTime = target;
+      if (Math.abs(audioEl.currentTime - target) <= 0.75 || target === 0) {
+        pendingSeekTarget = -1;
+      }
     } catch {
       // Ignora si el navegador aún no permite seek
     }
@@ -308,52 +320,69 @@
     const urlToPlay = targetUrl || currentTrackUrl || defaultTrackUrl;
     if (!urlToPlay) return;
 
+    stopAudioFade();
     currentTargetVolume = targetVolume;
     const isTrackChange = currentTrackUrl !== urlToPlay;
+    const desiredStart = startSeconds > 0 ? startSeconds : 0;
     if (isTrackChange) {
       currentTrackUrl = urlToPlay;
-      pendingSeekTarget = startSeconds > 0 ? startSeconds : 0;
+      pendingSeekTarget = desiredStart;
       audioEl.src = urlToPlay;
+    } else if (restartFromZero) {
+      pendingSeekTarget = desiredStart;
     }
 
     audioEl.muted = false;
     audioEl.volume = restartFromZero ? Math.min(0.12, targetVolume) : targetVolume;
 
     if (restartFromZero && audioEl.readyState >= 1) {
-      applyStartTime(startSeconds > 0 ? startSeconds : 0);
+      applyStartTime(desiredStart, true);
     } else if (isTrackChange && startSeconds > 0 && audioEl.readyState >= 1) {
-      applyStartTime(startSeconds);
+      applyStartTime(startSeconds, false);
     }
 
+    audioPlayInFlight = true;
     const playPromise = audioEl.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
         .then(() => {
+          audioPlayInFlight = false;
+          if (!musicEnabled || isCinemaVideoPlaying) {
+            audioEl.pause();
+            return;
+          }
           audioActuallyPlaying = true;
-          if (pendingSeekTarget > 0 && audioEl.readyState >= 1) {
-            applyStartTime(pendingSeekTarget);
+          if (pendingSeekTarget >= 0 && audioEl.readyState >= 1) {
+            applyStartTime(pendingSeekTarget, pendingSeekTarget === 0);
           }
           updateMusicButton();
           if (restartFromZero) {
             let vol = Math.min(0.12, currentTargetVolume);
-            const fadeId = setInterval(() => {
+            activeFadeId = setInterval(() => {
+              if (!musicEnabled || isCinemaVideoPlaying || audioEl.paused) {
+                stopAudioFade();
+                return;
+              }
               vol = Math.min(currentTargetVolume, vol + 0.06);
               audioEl.volume = vol;
-              if (vol >= currentTargetVolume) clearInterval(fadeId);
+              if (vol >= currentTargetVolume) stopAudioFade();
             }, 90);
           }
         })
         .catch(() => {
+          audioPlayInFlight = false;
           audioActuallyPlaying = false;
           updateMusicButton();
         });
+    } else {
+      audioPlayInFlight = false;
     }
   }
 
   // Pre-autoriza el <audio> en silencio durante el primer toque sobre el regalo
   // para que iOS/Android permitan arrancar el sonido exacto al romperse el papel.
   function primeAudioSilently() {
-    if (!audioEl || audioPrimed || !musicEnabled) return;
+    if (!audioEl || audioPrimed || !musicEnabled || !currentTrackUrl) return;
     audioEl.muted = true;
     const p = audioEl.play();
     if (p && typeof p.then === 'function') {
@@ -381,8 +410,8 @@
   if (audioEl) {
     ['loadedmetadata', 'canplay', 'playing'].forEach((evtName) => {
       audioEl.addEventListener(evtName, () => {
-        if (pendingSeekTarget > 0 && audioEl.readyState >= 1) {
-          applyStartTime(pendingSeekTarget);
+        if (pendingSeekTarget >= 0 && audioEl.readyState >= 1) {
+          applyStartTime(pendingSeekTarget, pendingSeekTarget === 0);
         }
       });
     });
@@ -393,10 +422,18 @@
       }
     });
     audioEl.addEventListener('pause', () => {
-      if (!musicEnabled) {
+      stopAudioFade();
+      if (!audioEl.ended) {
         audioActuallyPlaying = false;
         updateMusicButton();
       }
+    });
+    audioEl.addEventListener('error', () => {
+      stopAudioFade();
+      audioPlayInFlight = false;
+      audioActuallyPlaying = false;
+      pendingSeekTarget = -1;
+      updateMusicButton();
     });
 
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
@@ -407,14 +444,16 @@
   if (musicToggle && audioEl) {
     musicToggle.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!giftOpened || isUnwrappingTransition) return;
       if (musicEnabled && !audioEl.paused) {
         musicEnabled = false;
         audioActuallyPlaying = false;
+        stopAudioFade();
         audioEl.pause();
       } else {
         musicEnabled = true;
         const activeSlide = slides[currentIndex];
-        if (!activeSlide.querySelector('video.slide-video')) {
+        if (!isCinemaVideoPlaying && !activeSlide.querySelector('video.slide-video')) {
           playAudioNow(
             resolveTargetAudioUrl(activeSlide),
             false,
@@ -561,6 +600,10 @@
     if (targetIndex < 0 || targetIndex >= slides.length) return;
     currentIndex = targetIndex;
 
+    // Limpia cualquier gorrito fantasma si el usuario cambia de slide mientras arrastraba
+    document.querySelectorAll('.hat-drag-ghost').forEach((el) => el.remove());
+    document.querySelectorAll('.nachito-game.is-dragging-hat').forEach((g) => g.classList.remove('is-dragging-hat'));
+
     slides.forEach((slide, idx) => {
       slide.classList.remove('slide--active', 'slide--prev');
       if (idx === currentIndex) {
@@ -578,8 +621,6 @@
     if (counterEl) {
       counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
     }
-    if (prevBtn) prevBtn.disabled = currentIndex === 0;
-    if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
 
     const activeSlide = slides[currentIndex];
     if (document.body) {
@@ -598,6 +639,8 @@
         || activeSlide.classList.contains('theme-wrapped_nachito');
       phoneShell.classList.toggle('is-light-slide', isLight);
     }
+    // Sincroniza Cine antes de handleSlideMedia para liberar isCinemaVideoPlaying si venimos de un video abierto
+    syncCinemaSlides(activeSlide);
     animateCountUp(activeSlide);
     renderChartIfNeeded(activeSlide);
     handleSlideMedia(activeSlide);
@@ -606,7 +649,6 @@
     syncSoulmateSequence(activeSlide);
     syncMosaicSpotlights(activeSlide);
     syncBakeryFans(activeSlide);
-    syncCinemaSlides(activeSlide);
     syncScratchCards(activeSlide);
     updateMusicButton();
   }
@@ -638,11 +680,13 @@
   }
 
   function paintScratchFoil(canvas) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
+    // Usa clientWidth/clientHeight (sin transform scale) para evitar medir el card encogido durante la animación de entrada
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
@@ -650,32 +694,33 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
 
-    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-    grad.addColorStop(0, '#f59e0b');
-    grad.addColorStop(0.35, '#fde047');
-    grad.addColorStop(0.7, '#f59e0b');
-    grad.addColorStop(1, '#d97706');
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#9fe800');
+    grad.addColorStop(0.5, '#c4ff3a');
+    grad.addColorStop(1, '#9fe800');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillRect(0, 0, width, height);
 
     // Brillo diagonal metálico
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 18;
-    for (let x = -rect.height; x < rect.width + rect.height; x += 52) {
+    ctx.strokeStyle = 'rgba(18, 18, 18, 0.9)';
+    ctx.lineWidth = 6;
+    for (let x = -height; x < width + height; x += 52) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
-      ctx.lineTo(x + rect.height * 0.6, rect.height);
+      ctx.lineTo(x + height * 0.6, height);
       ctx.stroke();
     }
 
-    // Texto sobre la lámina dorada
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
+    // Texto sobre la lámina
+    ctx.fillStyle = '#121212';
     ctx.font = '700 15px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('✦ RASCA AQUÍ CON TU DEDO ✦', rect.width / 2, rect.height / 2);
+    ctx.fillText('✦ RASCA AQUÍ CON TU DEDO ✦', width / 2, height / 2);
 
     canvas.dataset.painted = '1';
+    canvas.dataset.paintedW = String(width);
+    canvas.dataset.paintedH = String(height);
     return true;
   }
 
@@ -684,8 +729,17 @@
     const card = activeSlide.querySelector('.scratch-card');
     if (!card || card.classList.contains('is-revealed')) return;
     const canvas = card.querySelector('.scratch-canvas');
-    if (!canvas || canvas.dataset.painted === '1') return;
-    requestAnimationFrame(() => paintScratchFoil(canvas));
+    if (!canvas) return;
+    const needsResize = (
+      canvas.dataset.painted !== '1'
+      || (
+        canvas.dataset.started !== '1'
+        && (Number(canvas.dataset.paintedW) !== canvas.clientWidth || Number(canvas.dataset.paintedH) !== canvas.clientHeight)
+      )
+    );
+    if (needsResize) {
+      requestAnimationFrame(() => paintScratchFoil(canvas));
+    }
   }
 
   document.querySelectorAll('.scratch-card').forEach((card) => {
@@ -791,9 +845,13 @@
       if (canvas.dataset.painted !== '1') {
         paintScratchFoil(canvas);
       }
+      canvas.dataset.started = '1';
       const rect = canvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
+      const width = canvas.clientWidth || rect.width;
+      const height = canvas.clientHeight || rect.height;
+      if (!width || !height || !rect.width || !rect.height) return;
+      const x = ((clientX - rect.left) * width) / rect.width;
+      const y = ((clientY - rect.top) * height) / rect.height;
 
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -827,7 +885,7 @@
         lastSparkAt = now;
       }
 
-      markCoverageSegment(startX, startY, x, y, rect.width, rect.height);
+      markCoverageSegment(startX, startY, x, y, width, height);
     }
 
     canvas.addEventListener('pointerdown', (e) => {
@@ -885,11 +943,22 @@
         loadNext();
         return;
       }
-      vid.addEventListener('loadeddata', () => setTimeout(loadNext, 120), { once: true });
-      vid.addEventListener('error', () => setTimeout(loadNext, 120), { once: true });
+      let advanced = false;
+      let fallbackTimer = null;
+      const advanceOnce = (delayMs) => {
+        if (advanced) return;
+        advanced = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        setTimeout(loadNext, delayMs);
+      };
+      vid.addEventListener('loadeddata', () => advanceOnce(120), { once: true });
+      vid.addEventListener('error', () => advanceOnce(120), { once: true });
       loadThumbMetadataOnce(vid);
-      // Respaldo por si loadeddata tarda
-      setTimeout(loadNext, 1800);
+      // Respaldo único si loadeddata tarda en datos móviles
+      fallbackTimer = setTimeout(() => advanceOnce(0), 1800);
     }
 
     loadNext();
@@ -938,8 +1007,8 @@
       if (!wrap) return;
       stopCinemaThumbRotation(wrap);
 
-      const modal = wrap.querySelector('.cinema-modal');
-      const player = wrap.querySelector('.cinema-player-video');
+      const modal = slide.querySelector('.cinema-modal');
+      const player = slide.querySelector('.cinema-player-video');
       const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
 
       if (modal) {
@@ -972,22 +1041,25 @@
 
   document.querySelectorAll('.cinema-wrap').forEach((wrap) => {
     const slideEl = wrap.closest('.slide');
+    const modalScope = slideEl || wrap;
     const frames = Array.from(wrap.querySelectorAll('.cinema-frame'));
     const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
-    const modal = wrap.querySelector('.cinema-modal');
-    const player = wrap.querySelector('.cinema-player-video');
-    const loadingEl = wrap.querySelector('.js-cinema-loading');
-    const closeBtn = wrap.querySelector('.cinema-modal-close');
-    const badgeEl = wrap.querySelector('.js-cinema-badge');
-    const partsWrap = wrap.querySelector('.js-cinema-parts');
-    const partBtns = Array.from(wrap.querySelectorAll('.cinema-part-btn'));
+    const modal = modalScope.querySelector('.cinema-modal');
+    const player = modalScope.querySelector('.cinema-player-video');
+    const loadingEl = modalScope.querySelector('.js-cinema-loading');
+    const closeBtn = modalScope.querySelector('.cinema-modal-close');
+    const badgeEl = modalScope.querySelector('.js-cinema-badge');
+    const partsWrap = modalScope.querySelector('.js-cinema-parts');
+    const partBtns = Array.from(modalScope.querySelectorAll('.cinema-part-btn'));
 
     let activeClips = [];
     let activeClipIdx = 0;
     let activeLabel = '';
 
-    function setLoading(show) {
-      if (loadingEl) loadingEl.hidden = !show;
+    function setLoading(show, message = 'Cargando video...') {
+      if (!loadingEl) return;
+      loadingEl.textContent = message;
+      loadingEl.hidden = !show;
     }
 
     function playClipIndex(idx) {
@@ -997,11 +1069,12 @@
 
       // Pausa la música de fondo inmediatamente antes de iniciar el video con audio
       isCinemaVideoPlaying = true;
+      stopAudioFade();
       if (audioEl && !audioEl.paused) {
         audioEl.pause();
       }
 
-      setLoading(true);
+      setLoading(true, 'Cargando video...');
       player.src = activeClips[activeClipIdx];
       player.muted = false;
       player.play().catch(() => {});
@@ -1083,7 +1156,12 @@
         }
       });
       player.addEventListener('canplay', () => setLoading(false));
-      player.addEventListener('waiting', () => setLoading(true));
+      player.addEventListener('waiting', () => setLoading(true, 'Cargando video...'));
+      player.addEventListener('error', () => {
+        if (player.getAttribute('src')) {
+          setLoading(true, 'No se pudo cargar este video.');
+        }
+      });
 
       // Si es el #3 con 2 clips (3.1 y 3.2), pasa automáticamente del 3.1 al 3.2 al terminar
       player.addEventListener('ended', () => {
@@ -1170,6 +1248,7 @@
     if (!stage) return;
     let bTouchX = 0;
     let bTouchY = 0;
+    let bTracking = false;
 
     stage.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1180,12 +1259,21 @@
 
     stage.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
+        bTracking = true;
         bTouchX = e.touches[0].clientX;
         bTouchY = e.touches[0].clientY;
+      } else {
+        bTracking = false;
       }
     }, { passive: true });
 
+    stage.addEventListener('touchcancel', () => {
+      bTracking = false;
+    }, { passive: true });
+
     stage.addEventListener('touchend', (e) => {
+      if (!bTracking) return;
+      bTracking = false;
       const dx = bTouchX - e.changedTouches[0].clientX;
       const dy = bTouchY - e.changedTouches[0].clientY;
       if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
@@ -1198,12 +1286,19 @@
   });
 
   document.querySelectorAll('.nachito-peek').forEach((peek) => {
-    peek.addEventListener('click', (e) => {
+    const triggerPeek = (e) => {
       e.stopPropagation();
       peek.classList.remove('is-wiggling');
       void peek.offsetWidth;
       peek.classList.add('is-wiggling');
       playNachitoGiggle();
+    };
+    peek.addEventListener('click', triggerPeek);
+    peek.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerPeek(e);
+      }
     });
   });
 
@@ -1235,7 +1330,7 @@
       if (!wrap) return;
       stopMosaicTimer(wrap);
 
-      const lightbox = wrap.querySelector('.mosaic-lightbox');
+      const lightbox = slide.querySelector('.mosaic-lightbox');
       if (lightbox) {
         lightbox.classList.remove('is-open');
         lightbox.setAttribute('aria-hidden', 'true');
@@ -1256,12 +1351,14 @@
   }
 
   document.querySelectorAll('.mosaic-wrap').forEach((wrap) => {
+    const slideEl = wrap.closest('.slide');
+    const modalScope = slideEl || wrap;
     const tiles = Array.from(wrap.querySelectorAll('.mosaic-tile'));
-    const lightbox = wrap.querySelector('.mosaic-lightbox');
-    const lbImg = wrap.querySelector('.mosaic-lb-img');
-    const closeBtn = wrap.querySelector('.mosaic-lb-close');
-    const prevLbBtn = wrap.querySelector('.mosaic-lb-prev');
-    const nextLbBtn = wrap.querySelector('.mosaic-lb-next');
+    const lightbox = modalScope.querySelector('.mosaic-lightbox');
+    const lbImg = modalScope.querySelector('.mosaic-lb-img');
+    const closeBtn = modalScope.querySelector('.mosaic-lb-close');
+    const prevLbBtn = modalScope.querySelector('.mosaic-lb-prev');
+    const nextLbBtn = modalScope.querySelector('.mosaic-lb-next');
     let lbIndex = 0;
 
     function openMosaicPhoto(idx) {
@@ -1519,6 +1616,7 @@
         isPetting = true;
         lastPetX = e.clientX;
         lastPetY = e.clientY;
+        try { character.setPointerCapture(e.pointerId); } catch {}
         registerPet(e.clientX, e.clientY);
       });
 
@@ -1540,6 +1638,13 @@
       });
 
       character.addEventListener('click', (e) => e.stopPropagation());
+      character.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          registerPet(0, 0);
+        }
+      });
     }
 
     if (wornHat) {
@@ -1568,7 +1673,7 @@
         dragging = true;
         startX = e.clientX;
         startY = e.clientY;
-        slot.setPointerCapture(e.pointerId);
+        try { slot.setPointerCapture(e.pointerId); } catch {}
 
         const svg = slot.querySelector('svg');
         if (svg) {
@@ -1589,7 +1694,7 @@
         ghostEl.style.top = `${e.clientY}px`;
       });
 
-      function finishDrag(e) {
+      function finishDrag(e, isCancel = false) {
         if (!dragging) return;
         dragging = false;
         game.classList.remove('is-dragging-hat');
@@ -1597,6 +1702,7 @@
           ghostEl.remove();
           ghostEl = null;
         }
+        if (isCancel) return;
 
         const movedDist = Math.hypot(e.clientX - startX, e.clientY - startY);
         const hatType = slot.dataset.hat;
@@ -1620,9 +1726,14 @@
         }
       }
 
-      slot.addEventListener('pointerup', finishDrag);
-      slot.addEventListener('pointercancel', finishDrag);
-      slot.addEventListener('click', (e) => e.stopPropagation());
+      slot.addEventListener('pointerup', (e) => finishDrag(e, false));
+      slot.addEventListener('pointercancel', (e) => finishDrag(e, true));
+      slot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.detail === 0 && slot.dataset.hat) {
+          equipHat(slot.dataset.hat);
+        }
+      });
     });
   });
 
@@ -1661,22 +1772,32 @@
   document.querySelectorAll('.soulmate-slider').forEach((slider) => {
     let sTouchX = 0;
     let sTouchY = 0;
+    let sTracking = false;
 
     slider.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
+        sTracking = true;
         sTouchX = e.touches[0].clientX;
         sTouchY = e.touches[0].clientY;
+      } else {
+        sTracking = false;
       }
     }, { passive: true });
 
+    slider.addEventListener('touchcancel', () => {
+      sTracking = false;
+    }, { passive: true });
+
     slider.addEventListener('touchend', (e) => {
+      if (!sTracking) return;
+      sTracking = false;
       const dx = sTouchX - e.changedTouches[0].clientX;
       const dy = sTouchY - e.changedTouches[0].clientY;
       if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
         e.stopPropagation();
-        if (dx > 0) {
+        if (dx > 0 && !slider.classList.contains('is-revealed')) {
           revealSoulmatePanel(slider);
-        } else {
+        } else if (dx < 0 && slider.classList.contains('is-revealed')) {
           resetSoulmatePanel(slider);
         }
       }
@@ -1767,6 +1888,7 @@
     if (!stage) return;
     let oTouchX = 0;
     let oTouchY = 0;
+    let oTracking = false;
 
     stage.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1777,12 +1899,21 @@
 
     stage.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
+        oTracking = true;
         oTouchX = e.touches[0].clientX;
         oTouchY = e.touches[0].clientY;
+      } else {
+        oTracking = false;
       }
     }, { passive: true });
 
+    stage.addEventListener('touchcancel', () => {
+      oTracking = false;
+    }, { passive: true });
+
     stage.addEventListener('touchend', (e) => {
+      if (!oTracking) return;
+      oTracking = false;
       const dx = oTouchX - e.changedTouches[0].clientX;
       const dy = oTouchY - e.changedTouches[0].clientY;
       if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
@@ -1801,7 +1932,6 @@
   function setGalleryPhoto(deck, targetIdx) {
     const cards = Array.from(deck.querySelectorAll('.gallery-card'));
     const dots = Array.from(deck.querySelectorAll('.gallery-dot'));
-    const counter = deck.querySelector('.js-gallery-index');
     if (!cards.length) return;
 
     const total = cards.length;
@@ -1825,10 +1955,6 @@
     dots.forEach((dot, idx) => {
       dot.classList.toggle('is-active', idx === nextIdx);
     });
-
-    if (counter) {
-      counter.textContent = String(nextIdx + 1);
-    }
   }
 
   function resetGalleryTimer(deck) {
@@ -1869,6 +1995,7 @@
     if (stage) {
       let gTouchX = 0;
       let gTouchY = 0;
+      let gTracking = false;
 
       stage.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1879,12 +2006,21 @@
 
       stage.addEventListener('touchstart', (e) => {
         if (e.touches.length === 1) {
+          gTracking = true;
           gTouchX = e.touches[0].clientX;
           gTouchY = e.touches[0].clientY;
+        } else {
+          gTracking = false;
         }
       }, { passive: true });
 
+      stage.addEventListener('touchcancel', () => {
+        gTracking = false;
+      }, { passive: true });
+
       stage.addEventListener('touchend', (e) => {
+        if (!gTracking) return;
+        gTracking = false;
         const dx = gTouchX - e.changedTouches[0].clientX;
         const dy = gTouchY - e.changedTouches[0].clientY;
         if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
@@ -1909,6 +2045,7 @@
   });
 
   function nextSlide() {
+    if (!giftOpened || isUnwrappingTransition) return;
     unlockAudioOnFirstGesture();
     if (currentIndex < slides.length - 1) {
       goToSlide(currentIndex + 1);
@@ -1916,6 +2053,7 @@
   }
 
   function prevSlide() {
+    if (!giftOpened || isUnwrappingTransition) return;
     unlockAudioOnFirstGesture();
     if (currentIndex > 0) {
       goToSlide(currentIndex - 1);
@@ -1923,9 +2061,6 @@
   }
 
   // Botones
-  if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
-  if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
-
   document.querySelectorAll('.js-next-slide').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1937,6 +2072,7 @@
   document.querySelectorAll('.js-restart-slides').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!giftOpened || isUnwrappingTransition) return;
       goToSlide(0);
     });
   });
@@ -1944,6 +2080,7 @@
   progressSegments.forEach((seg) => {
     seg.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!giftOpened || isUnwrappingTransition) return;
       const idx = Number(seg.dataset.index);
       if (!Number.isNaN(idx)) goToSlide(idx);
     });
@@ -1952,7 +2089,8 @@
   // Tap en la pantalla (lado izquierdo retrocede, resto avanza)
   if (viewport) {
     viewport.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, video, input, .letter-card')) return;
+      if (!giftOpened || isUnwrappingTransition) return;
+      if (e.target.closest('button, a, video, input, .letter-card, .scratch-card, .scratch-letter-content, .cinema-modal, .mosaic-lightbox, .nachito-game, .nachito-peek')) return;
       const rect = viewport.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
       if (clickX < rect.width * 0.25 && currentIndex > 0) {
@@ -1965,15 +2103,27 @@
     // Gestos táctiles (deslizar hacia arriba/abajo)
     let touchStartY = 0;
     let touchStartX = 0;
+    let viewportTracking = false;
     viewport.addEventListener('touchstart', (e) => {
+      if (!giftOpened || isUnwrappingTransition) return;
       unlockAudioOnFirstGesture();
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1) {
+        viewportTracking = false;
+        return;
+      }
+      viewportTracking = true;
       touchStartY = e.touches[0].clientY;
       touchStartX = e.touches[0].clientX;
     }, { passive: true });
 
+    viewport.addEventListener('touchcancel', () => {
+      viewportTracking = false;
+    }, { passive: true });
+
     viewport.addEventListener('touchend', (e) => {
-      if (e.target.closest('.letter-card, .scratch-letter-content, .scratch-canvas, .nachito-character, .nachito-hat-rack')) return;
+      if (!viewportTracking || !giftOpened || isUnwrappingTransition) return;
+      viewportTracking = false;
+      if (e.target.closest('.letter-card, .scratch-letter-content, .scratch-canvas, .nachito-character, .nachito-hat-rack, .cinema-modal, .mosaic-lightbox')) return;
       const touchEndY = e.changedTouches[0].clientY;
       const touchEndX = e.changedTouches[0].clientX;
       const deltaY = touchStartY - touchEndY;
@@ -1987,6 +2137,18 @@
 
   // Teclado y rueda del mouse en escritorio
   document.addEventListener('keydown', (e) => {
+    if (!giftOpened || isUnwrappingTransition) return;
+    if (e.target && e.target.closest && e.target.closest('#giftOverlay')) return;
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+
+    if (e.key === 'Escape') {
+      const openModalClose = document.querySelector('.cinema-modal.is-open .cinema-modal-close, .mosaic-lightbox.is-open .mosaic-lb-close');
+      if (openModalClose) {
+        openModalClose.click();
+        return;
+      }
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
       e.preventDefault();
       nextSlide();
@@ -1996,10 +2158,16 @@
     }
   });
 
+  window.addEventListener('resize', () => {
+    const activeSlide = slides[currentIndex];
+    if (activeSlide) syncScratchCards(activeSlide);
+  }, { passive: true });
+
   let wheelLock = false;
   if (viewport) {
     viewport.addEventListener('wheel', (e) => {
-      if (e.target.closest('.letter-card, .scratch-letter-content')) return;
+      if (!giftOpened || isUnwrappingTransition) return;
+      if (e.target.closest('.letter-card, .scratch-letter-content, .cinema-modal, .mosaic-lightbox')) return;
       if (wheelLock || Math.abs(e.deltaY) < 25) return;
       wheelLock = true;
       if (e.deltaY > 0) nextSlide();
@@ -2079,8 +2247,11 @@
   function openGift() {
     if (giftOpened || !giftOverlay) return;
     giftOpened = true;
+    isUnwrappingTransition = true;
     updateTearVisuals(100);
     giftOverlay.classList.remove('is-intense');
+    if (giftTearGlow) giftTearGlow.style.opacity = '';
+    if (giftCrackLine) giftCrackLine.style.opacity = '';
     playGiftBurstSound();
 
     if (navigator.vibrate) {
@@ -2092,7 +2263,7 @@
 
     giftOverlay.classList.add('is-unwrapped');
 
-    // Arranca la música con entrada suave junto a la explosión
+    // Arranca la música con entrada suave junto a la explosión (reseteada a startSeconds / 0:00)
     const firstSlide = slides[0];
     if (musicEnabled) {
       playAudioNow(
@@ -2105,6 +2276,7 @@
 
     // Mantiene la luz deslumbrante más tiempo y luego revela el primer slide
     setTimeout(() => {
+      isUnwrappingTransition = false;
       if (firstSlide) {
         firstSlide.classList.remove('is-gift-locked');
         firstSlide.classList.remove('slide--active');
@@ -2124,6 +2296,7 @@
     let lastX = 0;
     let lastY = 0;
     let lastBurstAt = 0;
+    let lastShakeAt = 0;
     let lastActionAt = performance.now();
 
     function minCheckpoint(progress) {
@@ -2156,21 +2329,25 @@
       if (giftOpened) return;
       ensureSfxContext();
       primeAudioSilently();
-      lastActionAt = performance.now();
+      const now = performance.now();
+      lastActionAt = now;
       tearProgress = Math.min(100, tearProgress + amount);
       if (tearProgress < 100) {
         updateTearSound(tearProgress, isTap);
       }
       giftOverlay.classList.add('is-ripping');
-      giftOverlay.classList.remove('is-shaking');
-      void giftOverlay.offsetWidth;
-      giftOverlay.classList.add('is-shaking');
+      // Limita el reflow forzado de sacudida para evitar jank durante el arrastre continuo
+      if (isTap || now - lastShakeAt > 180) {
+        lastShakeAt = now;
+        giftOverlay.classList.remove('is-shaking');
+        void giftOverlay.offsetWidth;
+        giftOverlay.classList.add('is-shaking');
+      }
 
-      if (navigator.vibrate && performance.now() - lastBurstAt > 120) {
+      if (navigator.vibrate && now - lastBurstAt > 120) {
         navigator.vibrate(10);
       }
 
-      const now = performance.now();
       if (now - lastBurstAt > 95) {
         spawnParticles(x, y, tearProgress > 70 ? 6 : 3);
         lastBurstAt = now;
@@ -2192,6 +2369,12 @@
     giftOverlay.addEventListener('pointermove', (e) => {
       if (!isPressing && e.pointerType === 'mouse') return;
       if (giftOpened) return;
+      if (!isPressing) {
+        isPressing = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
       const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
       if (dist >= 16) {
         lastX = e.clientX;
@@ -2203,8 +2386,14 @@
     ['pointerup', 'pointercancel', 'touchend'].forEach((evt) => {
       giftOverlay.addEventListener(evt, () => {
         isPressing = false;
-        if (giftOpened && musicEnabled && audioEl && (audioEl.paused || audioEl.muted)) {
-          playAudioNow(resolveTargetAudioUrl(slides[0]), false);
+        if (giftOpened && musicEnabled && audioEl && !audioPlayInFlight && (audioEl.paused || audioEl.muted)) {
+          const firstSlide = slides[0];
+          playAudioNow(
+            resolveTargetAudioUrl(firstSlide),
+            true,
+            resolveTargetAudioStart(firstSlide),
+            resolveTargetAudioVolume(firstSlide)
+          );
         }
       });
     });
@@ -2212,6 +2401,7 @@
     giftOverlay.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
+        e.stopPropagation();
         addTear(5, 0, 0, true);
       }
     });

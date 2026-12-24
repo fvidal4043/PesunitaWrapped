@@ -4,19 +4,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b0e">
+  <meta name="theme-color" content="#141414">
   <title>{{ config.title|default:"PesuñitaWrapped 2026" }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=32">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=33">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped-2026.css' %}?v=2">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
+    <!-- Biblioteca de patrones geométricos (se define una sola vez y se reutiliza con <use>) -->
+    <svg class="art-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="p-halftone" viewBox="0 0 120 120"><g fill="currentColor"><circle cx="7.5" cy="7.5" r="7.35"/><circle cx="22.5" cy="7.5" r="6.8"/><circle cx="37.5" cy="7.5" r="6.26"/><circle cx="52.5" cy="7.5" r="5.72"/><circle cx="67.5" cy="7.5" r="5.18"/><circle cx="82.5" cy="7.5" r="4.66"/><circle cx="97.5" cy="7.5" r="4.13"/><circle cx="112.5" cy="7.5" r="3.62"/><circle cx="7.5" cy="22.5" r="6.8"/><circle cx="22.5" cy="22.5" r="6.26"/><circle cx="37.5" cy="22.5" r="5.72"/><circle cx="52.5" cy="22.5" r="5.18"/><circle cx="67.5" cy="22.5" r="4.66"/><circle cx="82.5" cy="22.5" r="4.13"/><circle cx="97.5" cy="22.5" r="3.62"/><circle cx="112.5" cy="22.5" r="3.11"/><circle cx="7.5" cy="37.5" r="6.26"/><circle cx="22.5" cy="37.5" r="5.72"/><circle cx="37.5" cy="37.5" r="5.18"/><circle cx="52.5" cy="37.5" r="4.66"/><circle cx="67.5" cy="37.5" r="4.13"/><circle cx="82.5" cy="37.5" r="3.62"/><circle cx="97.5" cy="37.5" r="3.11"/><circle cx="112.5" cy="37.5" r="2.61"/><circle cx="7.5" cy="52.5" r="5.72"/><circle cx="22.5" cy="52.5" r="5.18"/><circle cx="37.5" cy="52.5" r="4.66"/><circle cx="52.5" cy="52.5" r="4.13"/><circle cx="67.5" cy="52.5" r="3.62"/><circle cx="82.5" cy="52.5" r="3.11"/><circle cx="97.5" cy="52.5" r="2.61"/><circle cx="112.5" cy="52.5" r="2.11"/><circle cx="7.5" cy="67.5" r="5.18"/><circle cx="22.5" cy="67.5" r="4.66"/><circle cx="37.5" cy="67.5" r="4.13"/><circle cx="52.5" cy="67.5" r="3.62"/><circle cx="67.5" cy="67.5" r="3.11"/><circle cx="82.5" cy="67.5" r="2.61"/><circle cx="97.5" cy="67.5" r="2.11"/><circle cx="112.5" cy="67.5" r="1.64"/><circle cx="7.5" cy="82.5" r="4.66"/><circle cx="22.5" cy="82.5" r="4.13"/><circle cx="37.5" cy="82.5" r="3.62"/><circle cx="52.5" cy="82.5" r="3.11"/><circle cx="67.5" cy="82.5" r="2.61"/><circle cx="82.5" cy="82.5" r="2.11"/><circle cx="97.5" cy="82.5" r="1.64"/><circle cx="112.5" cy="82.5" r="1.17"/><circle cx="7.5" cy="97.5" r="4.13"/><circle cx="22.5" cy="97.5" r="3.62"/><circle cx="37.5" cy="97.5" r="3.11"/><circle cx="52.5" cy="97.5" r="2.61"/><circle cx="67.5" cy="97.5" r="2.11"/><circle cx="82.5" cy="97.5" r="1.64"/><circle cx="97.5" cy="97.5" r="1.17"/><circle cx="112.5" cy="97.5" r="0.73"/><circle cx="7.5" cy="112.5" r="3.62"/><circle cx="22.5" cy="112.5" r="3.11"/><circle cx="37.5" cy="112.5" r="2.61"/><circle cx="52.5" cy="112.5" r="2.11"/><circle cx="67.5" cy="112.5" r="1.64"/><circle cx="82.5" cy="112.5" r="1.17"/><circle cx="97.5" cy="112.5" r="0.73"/><circle cx="112.5" cy="112.5" r="0.35"/></g></symbol>
+        <symbol id="p-checker" viewBox="0 0 160 160"><rect width="160" height="160" style="fill:var(--chk-b)"/><path style="fill:var(--chk-a)" d="M0 0h20v20h-20zM40 0h20v20h-20zM80 0h20v20h-20zM120 0h20v20h-20zM20 20h20v20h-20zM60 20h20v20h-20zM100 20h20v20h-20zM140 20h20v20h-20zM0 40h20v20h-20zM40 40h20v20h-20zM80 40h20v20h-20zM120 40h20v20h-20zM20 60h20v20h-20zM60 60h20v20h-20zM100 60h20v20h-20zM140 60h20v20h-20zM0 80h20v20h-20zM40 80h20v20h-20zM80 80h20v20h-20zM120 80h20v20h-20zM20 100h20v20h-20zM60 100h20v20h-20zM100 100h20v20h-20zM140 100h20v20h-20zM0 120h20v20h-20zM40 120h20v20h-20zM80 120h20v20h-20zM120 120h20v20h-20zM20 140h20v20h-20zM60 140h20v20h-20zM100 140h20v20h-20zM140 140h20v20h-20z"/></symbol>
+        <symbol id="p-arcs" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" style="fill:var(--arc-a)"/><circle cx="100" cy="100" r="84" style="fill:var(--arc-b)"/><circle cx="100" cy="100" r="68" style="fill:var(--arc-a)"/><circle cx="100" cy="100" r="52" style="fill:var(--arc-b)"/><circle cx="100" cy="100" r="36" style="fill:var(--arc-a)"/><circle cx="100" cy="100" r="20" style="fill:var(--arc-b)"/></symbol>
+        <symbol id="p-bars" viewBox="0 0 112 140"><g fill="currentColor"><rect x="0" width="7" height="140"/><rect x="9" width="11" height="140"/><rect x="23" width="4" height="140"/><rect x="29" width="13" height="140"/><rect x="45" width="6" height="140"/><rect x="53" width="9" height="140"/><rect x="65" width="3" height="140"/><rect x="70" width="10" height="140"/><rect x="84" width="5" height="140"/><rect x="91" width="12" height="140"/><rect x="106" width="6" height="140"/></g></symbol>
+      </defs>
+    </svg>
     {% if has_any_audio %}
       <audio
         id="wrappedAudio"
-        src="{{ initial_audio_url }}"
+        {% if initial_audio_url %}src="{{ initial_audio_url }}"{% endif %}
         data-default-src="{{ default_audio_url }}"
         playsinline
         preload="auto"
@@ -131,19 +141,16 @@
           <!-- Arte geométrico vivo inspirado en Spotify Wrapped 2025/2026 -->
           <div class="wrapped-art" aria-hidden="true">
             <div class="aurora-swirl"></div>
-            <div class="op-pattern op-pattern--tl"></div>
-            <div class="op-pattern op-pattern--br"></div>
-            <div class="op-ring op-ring--tr"></div>
-            <div class="op-ring op-ring--bl"></div>
+            <svg class="art art-arcs" viewBox="0 0 200 200"><use href="#p-arcs"/></svg>
+            <svg class="art art-checker" viewBox="0 0 160 160"><use href="#p-checker"/></svg>
+            <svg class="art art-halftone" viewBox="0 0 120 120"><use href="#p-halftone"/></svg>
+            <svg class="art art-bars" viewBox="0 0 112 140" preserveAspectRatio="none"><use href="#p-bars"/></svg>
             <div class="wrapped-year-ghost">{{ config.year_label|default:"2026" }}</div>
             <svg class="squiggle-svg" viewBox="0 0 400 720" fill="none" preserveAspectRatio="none">
-              <path class="squiggle-path squiggle-1" d="M-40 118 C 85 38, 220 218, 435 92" stroke-width="2.4" stroke-linecap="round"/>
-              <path class="squiggle-path squiggle-2" d="M-35 595 C 125 495, 275 685, 440 532" stroke-width="2.4" stroke-linecap="round"/>
-              <path class="squiggle-path squiggle-3" d="M318 -25 C 248 140, 418 260, 292 430 C 210 535, 370 630, 325 745" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="squiggle-path squiggle-1" pathLength="1" d="M-30 650 C 70 590, 150 640, 170 540 S 120 410, 220 380 S 360 440, 300 300 S 150 230, 250 140 S 390 150, 430 60"/>
+              <path class="squiggle-path squiggle-2" pathLength="1" d="M-20 130 C 90 70, 120 190, 230 120 S 330 40, 430 110"/>
+              <path class="squiggle-path squiggle-3" pathLength="1" d="M430 690 C 340 640, 300 700, 220 660 S 100 700, -20 600"/>
             </svg>
-            <span class="sparkle-star sparkle-1">✦</span>
-            <span class="sparkle-star sparkle-2">✦</span>
-            <span class="sparkle-star sparkle-3">✦</span>
           </div>
 
           {% if slide.slide_type == 'cover' %}
@@ -153,9 +160,9 @@
           {% endif %}
 
           {% if slide.slide_type == 'bakery' and slide.get_image_url %}
-            <div class="nachito-peek" aria-hidden="true">
+            <div class="nachito-peek" role="button" tabindex="0" aria-label="Tocar a Nachito">
               <div class="nachito-comic-bubble">Abi, baja tantito</div>
-              <img class="nachito-peek-full" src="{{ slide.get_image_url }}" alt="">
+              <img class="nachito-peek-full" src="{{ slide.get_image_url }}" alt="Nachito asomándose" decoding="async">
             </div>
           {% endif %}
 
@@ -183,7 +190,7 @@
 
               {% if slide.get_image_url %}
                 <div class="cover-photo-frame anim-item">
-                  <img src="{{ slide.get_image_url }}" alt="{{ slide.title }}">
+                  <img src="{{ slide.get_image_url }}" alt="{{ slide.title }}" decoding="async">
                 </div>
               {% endif %}
 
@@ -374,19 +381,10 @@
                       aria-label="Ver {{ item.label|default:'platito' }}"
                     >
                       {% if item.get_image_url %}
-                        <img src="{{ item.get_image_url }}" alt="{{ item.label|default:'Platito' }}" loading="eager">
+                        <img src="{{ item.get_image_url }}" alt="{{ item.label|default:'Platito' }}" loading="eager" decoding="async">
                       {% endif %}
                     </button>
                   {% endfor %}
-                </div>
-
-                <div class="mosaic-lightbox" aria-hidden="true">
-                  <button type="button" class="mosaic-lb-close" aria-label="Cerrar foto">✕</button>
-                  <img class="mosaic-lb-img" src="" alt="Platito ampliado">
-                  <div class="mosaic-lb-nav">
-                    <button type="button" class="mosaic-lb-prev" aria-label="Anterior">←</button>
-                    <button type="button" class="mosaic-lb-next" aria-label="Siguiente">→</button>
-                  </div>
                 </div>
               </div>
 
@@ -528,28 +526,6 @@
                     </button>
                   {% endfor %}
                 </div>
-
-                <!-- Reproductor ampliado con audio original del video -->
-                <div class="cinema-modal" aria-hidden="true">
-                  <div class="cinema-modal-top">
-                    <span class="cinema-modal-badge js-cinema-badge">#1</span>
-                    <button type="button" class="cinema-modal-close" aria-label="Cerrar video">✕</button>
-                  </div>
-                  <div class="cinema-player-box">
-                    <div class="cinema-loading js-cinema-loading" hidden>Cargando video...</div>
-                    <video
-                      class="cinema-player-video"
-                      playsinline
-                      webkit-playsinline
-                      controls
-                      preload="auto"
-                    ></video>
-                  </div>
-                  <div class="cinema-part-tabs js-cinema-parts" hidden>
-                    <button type="button" class="cinema-part-btn is-active" data-part="0">Video 3.1</button>
-                    <button type="button" class="cinema-part-btn" data-part="1">Video 3.2</button>
-                  </div>
-                </div>
               </div>
 
             {% elif slide.slide_type == 'scratch_letter' %}
@@ -638,6 +614,39 @@
               </div>
             {% endif %}
           </div>
+
+          {% if slide.slide_type == 'mosaic' %}
+            <div class="mosaic-lightbox" aria-hidden="true">
+              <button type="button" class="mosaic-lb-close" aria-label="Cerrar foto">✕</button>
+              <img class="mosaic-lb-img" src="" alt="Platito ampliado">
+              <div class="mosaic-lb-nav">
+                <button type="button" class="mosaic-lb-prev" aria-label="Anterior">←</button>
+                <button type="button" class="mosaic-lb-next" aria-label="Siguiente">→</button>
+              </div>
+            </div>
+          {% elif slide.slide_type == 'cinema' %}
+            <!-- Reproductor ampliado con audio original del video -->
+            <div class="cinema-modal" aria-hidden="true">
+              <div class="cinema-modal-top">
+                <span class="cinema-modal-badge js-cinema-badge">#1</span>
+                <button type="button" class="cinema-modal-close" aria-label="Cerrar video">✕</button>
+              </div>
+              <div class="cinema-player-box">
+                <div class="cinema-loading js-cinema-loading" hidden>Cargando video...</div>
+                <video
+                  class="cinema-player-video"
+                  playsinline
+                  webkit-playsinline
+                  controls
+                  preload="auto"
+                ></video>
+              </div>
+              <div class="cinema-part-tabs js-cinema-parts" hidden>
+                <button type="button" class="cinema-part-btn is-active" data-part="0">Video 3.1</button>
+                <button type="button" class="cinema-part-btn" data-part="1">Video 3.2</button>
+              </div>
+            </div>
+          {% endif %}
         </section>
         {% endwith %}
       {% empty %}
@@ -659,6 +668,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=32"></script></script></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=33"></script>
 </body>
 </html>

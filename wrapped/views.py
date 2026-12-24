@@ -122,13 +122,14 @@ def wrapped_home(request):
             return redirect('wrapped:lock')
 
     slides = list(Slide.objects.filter(is_published=True).prefetch_related('items'))
-    first_slide_audio = next((s.get_audio_url() for s in slides if s.get_audio_url()), '')
-    initial_audio_url = first_slide_audio or (config.background_music.url if config and config.background_music else '')
-    has_any_audio = bool(initial_audio_url)
+    first_slide_audio = slides[0].get_audio_url() if slides else ''
+    default_audio_url = config.background_music.url if config and config.background_music else ''
+    initial_audio_url = first_slide_audio or default_audio_url
+    has_any_audio = bool(initial_audio_url or any(s.get_audio_url() for s in slides))
     return render(request, 'wrapped/index.html', {
         'config': config,
         'slides': _serialize_slides(slides),
         'has_any_audio': has_any_audio,
         'initial_audio_url': initial_audio_url,
-        'default_audio_url': config.background_music.url if config and config.background_music else '',
+        'default_audio_url': default_audio_url,
     })

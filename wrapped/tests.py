@@ -38,8 +38,9 @@ class WrappedViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'PesuñitaWrapped')
         self.assertContains(response, 'wrapped-year-ghost')
-        self.assertContains(response, 'op-pattern')
+        self.assertContains(response, 'art-checker')
         self.assertContains(response, 'Mi regalo especial para mi niña, a pesar de la distancia')
+        self.assertNotContains(response, '</script></script>')
         self.assertNotContains(response, 'EDICIÓN ESPECIAL')
         self.assertContains(response, 'id="wrappedAudio"')
         self.assertContains(response, 'id="giftOverlay"')
@@ -221,3 +222,14 @@ class WrappedViewsTests(TestCase):
 
         unlocked_resp = self.client.get(reverse('wrapped:home'))
         self.assertEqual(unlocked_resp.status_code, 200)
+
+    def test_initial_audio_does_not_leak_from_later_slides(self):
+        Slide.objects.create(
+            order=2,
+            slide_type=Slide.TYPE_GALLERY,
+            static_audio='audio/Amor Mio.mp3',
+        )
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="wrappedAudio"')
+        self.assertNotContains(response, 'src="/static/audio/Amor%20Mio.mp3"')
