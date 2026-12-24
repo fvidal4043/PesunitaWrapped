@@ -87,9 +87,9 @@ class Command(BaseCommand):
             defaults={
                 'slide_type': Slide.TYPE_SOULMATE,
                 'theme': Slide.THEME_WRAP_SOULMATE,
-                'kicker': 'TU ALMA GEMELA',
-                'title': 'Esta es tu alma gemela',
-                'subtitle': 'Alguien que comparte tu misma sintonía este 2026.',
+                'kicker': '',
+                'title': '100% de coincidencia',
+                'subtitle': '',
                 'static_image': '',
                 'static_audio': 'audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
                 'is_published': True,

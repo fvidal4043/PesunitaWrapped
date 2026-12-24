@@ -42,6 +42,7 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'id="wrappedAudio"')
         self.assertContains(response, 'id="giftOverlay"')
         self.assertContains(response, 'Para Monita<br>De Tu Novio')
+        self.assertNotContains(response, 'gift-tag-title')
         self.assertNotContains(response, 'giftProgressFill')
 
     def test_gallery_slide_renders_photos_and_audio(self):
@@ -81,7 +82,9 @@ class WrappedViewsTests(TestCase):
             order=4,
             slide_type=Slide.TYPE_SOULMATE,
             theme=Slide.THEME_WRAP_SOULMATE,
-            title='Esta es tu alma gemela',
+            kicker='',
+            title='100% de coincidencia',
+            subtitle='',
             static_audio='audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
         )
         SlideItem.objects.create(slide=soulmate, order=1, label='Génesis', static_image='images/slide4_alma1.jpeg')
@@ -93,7 +96,10 @@ class WrappedViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide4_alma1.jpeg')
         self.assertContains(response, 'slide4_alma2.jpeg')
-        self.assertContains(response, 'Esta es tu alma gemela')
+        self.assertContains(response, 'Encontré mi alma gemela')
+        self.assertContains(response, '100% de coincidencia')
+        self.assertNotContains(response, 'compare-header')
+        self.assertNotContains(response, 'TU ALMA GEMELA')
         self.assertContains(response, 'Génesis')
         self.assertContains(response, 'Fabián')
         self.assertContains(response, 'Dannylux')
