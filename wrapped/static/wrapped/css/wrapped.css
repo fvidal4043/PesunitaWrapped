@@ -370,19 +370,29 @@ body {
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 4;
+  transition: opacity 0.18s ease, transform 0.25s ease;
 }
 
 .gift-crack-hole {
-  fill: #0b0b10;
-  filter: drop-shadow(0 0 14px rgba(200, 255, 50, 0.8));
+  fill: #fffbeb;
+  filter: drop-shadow(0 0 18px rgba(254, 240, 138, 0.95));
 }
 
 .gift-crack-edge {
   fill: none;
-  stroke: #fef3c7;
+  stroke: #ffffff;
   stroke-width: 2.5;
   stroke-linejoin: round;
   opacity: 0;
+}
+
+.gift-overlay.is-unwrapped .gift-crack-svg {
+  opacity: 0 !important;
+  transform: translateX(-50%) scaleX(1.6);
+}
+
+.gift-overlay.is-unwrapped .gift-tear-glow {
+  opacity: 0 !important;
 }
 
 .gift-ribbon {
@@ -478,6 +488,8 @@ body {
 .gift-tag-to {
   font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
   color: #9f1239;
 }
 
