@@ -282,7 +282,15 @@
     return Number.isFinite(raw) && raw > 0 ? raw : 0;
   }
 
+  function resolveTargetAudioVolume(slide) {
+    if (!slide) return 0.5;
+    const raw = parseFloat(slide.dataset.audioVolume || '0.5');
+    if (!Number.isFinite(raw)) return 0.5;
+    return Math.max(0.05, Math.min(1, raw));
+  }
+
   let pendingSeekTarget = 0;
+  let currentTargetVolume = 0.5;
 
   function applyStartTime(seconds) {
     if (!audioEl || seconds <= 0) return;
@@ -294,11 +302,12 @@
     }
   }
 
-  function playAudioNow(targetUrl, restartFromZero = false, startSeconds = 0) {
+  function playAudioNow(targetUrl, restartFromZero = false, startSeconds = 0, targetVolume = 0.5) {
     if (!audioEl || !musicEnabled) return;
     const urlToPlay = targetUrl || currentTrackUrl || defaultTrackUrl;
     if (!urlToPlay) return;
 
+    currentTargetVolume = targetVolume;
     const isTrackChange = currentTrackUrl !== urlToPlay;
     if (isTrackChange) {
       currentTrackUrl = urlToPlay;
@@ -307,7 +316,7 @@
     }
 
     audioEl.muted = false;
-    audioEl.volume = restartFromZero ? 0.12 : 0.5;
+    audioEl.volume = restartFromZero ? Math.min(0.12, targetVolume) : targetVolume;
 
     if (restartFromZero && audioEl.readyState >= 1) {
       applyStartTime(startSeconds > 0 ? startSeconds : 0);
@@ -325,11 +334,11 @@
           }
           updateMusicButton();
           if (restartFromZero) {
-            let vol = 0.12;
+            let vol = Math.min(0.12, currentTargetVolume);
             const fadeId = setInterval(() => {
-              vol = Math.min(0.55, vol + 0.06);
+              vol = Math.min(currentTargetVolume, vol + 0.06);
               audioEl.volume = vol;
-              if (vol >= 0.55) clearInterval(fadeId);
+              if (vol >= currentTargetVolume) clearInterval(fadeId);
             }, 90);
           }
         })
@@ -360,7 +369,12 @@
     if (!audioEl || !musicEnabled || (!audioEl.paused && !audioEl.muted)) return;
     const activeSlide = slides[currentIndex];
     if (activeSlide && activeSlide.querySelector('video.slide-video')) return;
-    playAudioNow(resolveTargetAudioUrl(activeSlide));
+    playAudioNow(
+      resolveTargetAudioUrl(activeSlide),
+      false,
+      resolveTargetAudioStart(activeSlide),
+      resolveTargetAudioVolume(activeSlide)
+    );
   }
 
   if (audioEl) {
@@ -400,7 +414,12 @@
         musicEnabled = true;
         const activeSlide = slides[currentIndex];
         if (!activeSlide.querySelector('video.slide-video')) {
-          playAudioNow(resolveTargetAudioUrl(activeSlide));
+          playAudioNow(
+            resolveTargetAudioUrl(activeSlide),
+            false,
+            resolveTargetAudioStart(activeSlide),
+            resolveTargetAudioVolume(activeSlide)
+          );
         }
       }
       updateMusicButton();
@@ -528,7 +547,12 @@
     }
 
     if (musicEnabled && giftOpened) {
-      playAudioNow(resolveTargetAudioUrl(activeSlide), false, resolveTargetAudioStart(activeSlide));
+      playAudioNow(
+        resolveTargetAudioUrl(activeSlide),
+        false,
+        resolveTargetAudioStart(activeSlide),
+        resolveTargetAudioVolume(activeSlide)
+      );
     }
   }
 
@@ -559,7 +583,8 @@
     const activeSlide = slides[currentIndex];
     if (phoneShell) {
       const isLight = activeSlide.classList.contains('theme-wrapped_cream_pop')
-        || activeSlide.classList.contains('theme-wrapped_ice_lime');
+        || activeSlide.classList.contains('theme-wrapped_ice_lime')
+        || activeSlide.classList.contains('theme-wrapped_nachito');
       phoneShell.classList.toggle('is-light-slide', isLight);
     }
     animateCountUp(activeSlide);
@@ -681,6 +706,264 @@
         }
       });
     }
+  });
+
+  // Minijuego Nachito estilo Pou (Slide 6)
+  let lastGiggleAt = 0;
+
+  function playNachitoGiggle() {
+    if (!musicEnabled) return;
+    const now = performance.now();
+    if (now - lastGiggleAt < 380) return;
+    lastGiggleAt = now;
+
+    const ctx = ensureSfxContext();
+    if (!ctx || !sfxMaster) return;
+
+    const t = ctx.currentTime;
+    const notes = [580, 740, 660, 860, 780];
+    notes.forEach((freq, idx) => {
+      const startAt = t + idx * 0.068;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startAt);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, startAt + 0.055);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, startAt);
+      gain.gain.linearRampToValueAtTime(0.24, startAt + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.085);
+
+      osc.connect(gain);
+      gain.connect(sfxMaster);
+      osc.start(startAt);
+      osc.stop(startAt + 0.095);
+    });
+  }
+
+  function playHatEquipSound() {
+    if (!musicEnabled) return;
+    const ctx = ensureSfxContext();
+    if (!ctx || !sfxMaster) return;
+
+    const t = ctx.currentTime;
+    const pop = ctx.createOscillator();
+    pop.type = 'triangle';
+    pop.frequency.setValueAtTime(340, t);
+    pop.frequency.exponentialRampToValueAtTime(780, t + 0.11);
+
+    const popGain = ctx.createGain();
+    popGain.gain.setValueAtTime(0.28, t);
+    popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+
+    pop.connect(popGain);
+    popGain.connect(sfxMaster);
+    pop.start(t);
+    pop.stop(t + 0.15);
+
+    setTimeout(() => playNachitoGiggle(), 90);
+  }
+
+  document.querySelectorAll('.nachito-game').forEach((game) => {
+    const character = game.querySelector('.nachito-character');
+    const moodText = game.querySelector('.js-nachito-mood');
+    const wornHat = game.querySelector('.js-worn-hat');
+    const heartsLayer = game.querySelector('.js-nachito-hearts');
+    const hatSlots = Array.from(game.querySelectorAll('.hat-slot'));
+    const clearBtn = game.querySelector('.js-clear-hat');
+
+    let happyTimer = null;
+    let isPetting = false;
+    let lastPetX = 0;
+    let lastPetY = 0;
+    let lastHeartAt = 0;
+
+    function spawnNachitoHeart(clientX, clientY) {
+      if (!heartsLayer || !character) return;
+      const now = performance.now();
+      if (now - lastHeartAt < 140) return;
+      lastHeartAt = now;
+
+      const rect = character.getBoundingClientRect();
+      const x = clientX ? clientX - rect.left : rect.width * 0.5;
+      const y = clientY ? clientY - rect.top : rect.height * 0.35;
+
+      const h = document.createElement('span');
+      h.className = 'nachito-heart';
+      const symbols = ['❤️', '💕', '✨', '🥰'];
+      h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      h.style.left = `${x}px`;
+      h.style.top = `${y}px`;
+      h.style.setProperty('--hx', `${(Math.random() - 0.5) * 60}px`);
+      h.style.setProperty('--hrot', `${(Math.random() - 0.5) * 35}deg`);
+      heartsLayer.appendChild(h);
+      setTimeout(() => h.remove(), 950);
+    }
+
+    function triggerHappy(durationMs = 2400, moodLabel = '¡Nachito está feliz!') {
+      game.classList.add('is-happy');
+      if (moodText) moodText.textContent = moodLabel;
+      if (happyTimer) clearTimeout(happyTimer);
+      happyTimer = setTimeout(() => {
+        game.classList.remove('is-happy');
+        if (moodText) {
+          const hasHat = Boolean(wornHat && wornHat.dataset.hat);
+          moodText.textContent = hasHat ? 'Nachito con su gorrito' : 'Nachito necesita mimos';
+        }
+      }, durationMs);
+    }
+
+    function equipHat(hatType) {
+      const slot = hatSlots.find((s) => s.dataset.hat === hatType);
+      const svg = slot ? slot.querySelector('svg') : null;
+      if (!wornHat || !svg) return;
+
+      wornHat.innerHTML = svg.outerHTML;
+      wornHat.dataset.hat = hatType;
+      wornHat.classList.remove('is-just-equipped');
+      void wornHat.offsetWidth;
+      wornHat.classList.add('is-just-equipped');
+
+      hatSlots.forEach((s) => s.classList.toggle('is-equipped', s.dataset.hat === hatType));
+      if (clearBtn) clearBtn.hidden = false;
+
+      const hatLabels = {
+        santa: '¡Nachito navideño!',
+        beanie: '¡Nachito abrigadito!',
+        chef: '¡Chef Nachito!',
+      };
+      triggerHappy(2600, hatLabels[hatType] || '¡Qué facha Nachito!');
+      spawnNachitoHeart(0, 0);
+      playHatEquipSound();
+    }
+
+    function clearHat() {
+      if (!wornHat) return;
+      wornHat.innerHTML = '';
+      wornHat.dataset.hat = '';
+      hatSlots.forEach((s) => s.classList.remove('is-equipped'));
+      if (clearBtn) clearBtn.hidden = true;
+      if (moodText && !game.classList.contains('is-happy')) {
+        moodText.textContent = 'Nachito necesita mimos';
+      }
+    }
+
+    if (character) {
+      character.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.nachito-worn-hat')) return;
+        e.stopPropagation();
+        isPetting = true;
+        lastPetX = e.clientX;
+        lastPetY = e.clientY;
+        triggerHappy(2200, '¡Jejeje, más cariñito!');
+        spawnNachitoHeart(e.clientX, e.clientY);
+        playNachitoGiggle();
+      });
+
+      character.addEventListener('pointermove', (e) => {
+        if (!isPetting) return;
+        e.stopPropagation();
+        const dist = Math.hypot(e.clientX - lastPetX, e.clientY - lastPetY);
+        if (dist >= 14) {
+          lastPetX = e.clientX;
+          lastPetY = e.clientY;
+          triggerHappy(2200, '¡Jejeje, más cariñito!');
+          spawnNachitoHeart(e.clientX, e.clientY);
+          playNachitoGiggle();
+        }
+      });
+
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+        character.addEventListener(evt, () => {
+          isPetting = false;
+        });
+      });
+
+      character.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    if (wornHat) {
+      wornHat.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (wornHat.dataset.hat) clearHat();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearHat();
+      });
+    }
+
+    // Arrastrar gorritos desde la derecha hacia Nachito (o tocar para equipar)
+    hatSlots.forEach((slot) => {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let ghostEl = null;
+
+      slot.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        slot.setPointerCapture(e.pointerId);
+
+        const svg = slot.querySelector('svg');
+        if (svg) {
+          ghostEl = document.createElement('div');
+          ghostEl.className = 'hat-drag-ghost';
+          ghostEl.innerHTML = svg.outerHTML;
+          ghostEl.style.left = `${e.clientX}px`;
+          ghostEl.style.top = `${e.clientY}px`;
+          document.body.appendChild(ghostEl);
+        }
+        game.classList.add('is-dragging-hat');
+      });
+
+      slot.addEventListener('pointermove', (e) => {
+        if (!dragging || !ghostEl) return;
+        e.stopPropagation();
+        ghostEl.style.left = `${e.clientX}px`;
+        ghostEl.style.top = `${e.clientY}px`;
+      });
+
+      function finishDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        game.classList.remove('is-dragging-hat');
+        if (ghostEl) {
+          ghostEl.remove();
+          ghostEl = null;
+        }
+
+        const movedDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        const hatType = slot.dataset.hat;
+        if (!hatType || !character) return;
+
+        // Si tocó el gorrito sin arrastrar o lo soltó sobre Nachito, se lo pone
+        if (movedDist < 12) {
+          equipHat(hatType);
+          return;
+        }
+
+        const charRect = character.getBoundingClientRect();
+        const overNachito = (
+          e.clientX >= charRect.left - 30
+          && e.clientX <= charRect.right + 30
+          && e.clientY >= charRect.top - 40
+          && e.clientY <= charRect.bottom + 20
+        );
+        if (overNachito) {
+          equipHat(hatType);
+        }
+      }
+
+      slot.addEventListener('pointerup', finishDrag);
+      slot.addEventListener('pointercancel', finishDrag);
+      slot.addEventListener('click', (e) => e.stopPropagation());
+    });
   });
 
   // Secuencia animada en 2 paneles horizontales "Tu Alma Gemela" (Slide 4)
@@ -1030,7 +1313,7 @@
     }, { passive: true });
 
     viewport.addEventListener('touchend', (e) => {
-      if (e.target.closest('.letter-card')) return;
+      if (e.target.closest('.letter-card, .nachito-character, .nachito-hat-rack')) return;
       const touchEndY = e.changedTouches[0].clientY;
       const touchEndX = e.changedTouches[0].clientX;
       const deltaY = touchStartY - touchEndY;
@@ -1152,7 +1435,12 @@
     // Arranca la música con entrada suave junto a la explosión
     const firstSlide = slides[0];
     if (musicEnabled) {
-      playAudioNow(resolveTargetAudioUrl(firstSlide), true, resolveTargetAudioStart(firstSlide));
+      playAudioNow(
+        resolveTargetAudioUrl(firstSlide),
+        true,
+        resolveTargetAudioStart(firstSlide),
+        resolveTargetAudioVolume(firstSlide)
+      );
     }
 
     // Mantiene la luz deslumbrante más tiempo y luego revela el primer slide

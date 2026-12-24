@@ -67,6 +67,7 @@ class Slide(models.Model):
     TYPE_CAROUSEL = 'carousel'
     TYPE_SOULMATE = 'soulmate'
     TYPE_MOSAIC = 'mosaic'
+    TYPE_NACHITO = 'nachito'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -81,6 +82,7 @@ class Slide(models.Model):
         (TYPE_CAROUSEL, 'Carrusel giratorio de fotos'),
         (TYPE_SOULMATE, 'Tu Alma Gemela (Match)'),
         (TYPE_MOSAIC, 'Mosaico de fotos interactivo'),
+        (TYPE_NACHITO, 'Minijuego Nachito (Pou)'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),
@@ -91,6 +93,7 @@ class Slide(models.Model):
     THEME_WRAP_CREAM = 'wrapped_cream_pop'
     THEME_WRAP_ICE = 'wrapped_ice_lime'
     THEME_WRAP_SOULMATE = 'wrapped_soulmate'
+    THEME_WRAP_NACHITO = 'wrapped_nachito'
     THEME_SPOTIFY = 'spotify_neon'
     THEME_SUNSET = 'sunset_love'
     THEME_MIDNIGHT = 'midnight_gold'
@@ -104,6 +107,7 @@ class Slide(models.Model):
         (THEME_WRAP_CREAM, 'Wrapped 2026 Editorial (Crema, Negro y Coral)'),
         (THEME_WRAP_ICE, 'Wrapped 2026 Hielo y Lima (Azul Cielo y Lima)'),
         (THEME_WRAP_SOULMATE, 'Wrapped 2026 Alma Gemela (Negro, Rosa y Lima)'),
+        (THEME_WRAP_NACHITO, 'Wrapped 2026 Nachito (Crema Cálido y Pastel)'),
         (THEME_SUNSET, 'Atardecer Romántico (Coral y Morado)'),
         (THEME_SPOTIFY, 'Spotify Neón (Verde y Negro)'),
         (THEME_CHRISTMAS, 'Navidad Cálida (Rojo y Pino)'),
@@ -166,6 +170,11 @@ class Slide(models.Model):
         'Segundo inicial de la canción',
         default=0,
         help_text='Ej: 3 para empezar la canción desde el segundo 3.',
+    )
+    audio_volume = models.FloatField(
+        'Volumen de la canción (0.1 a 1.0)',
+        default=0.5,
+        help_text='Ej: 0.22 para volumen moderado de fondo.',
     )
     body_text = models.TextField(
         'Texto largo / Carta',

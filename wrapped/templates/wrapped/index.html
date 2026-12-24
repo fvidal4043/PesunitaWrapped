@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=20">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=21">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -125,6 +125,7 @@
           data-type="{{ slide.slide_type }}"
           data-audio-url="{{ slide.get_audio_url }}"
           data-audio-start="{{ slide.audio_start_seconds|stringformat:'g' }}"
+          data-audio-volume="{{ slide.audio_volume|stringformat:'g' }}"
         >
           <!-- Arte geométrico inspirado en Spotify Wrapped -->
           <div class="wrapped-art" aria-hidden="true">
@@ -377,6 +378,78 @@
                 </div>
               </div>
 
+            {% elif slide.slide_type == 'nachito' %}
+              <div class="nachito-header anim-item">
+                <h2 class="nachito-title">{{ slide.title|default:"Cuida a Nachito" }}</h2>
+                {% if slide.subtitle %}
+                  <p class="nachito-subtitle">{{ slide.subtitle }}</p>
+                {% endif %}
+              </div>
+
+              <div class="nachito-game anim-item" id="nachitoGame-{{ slide.id }}">
+                <!-- Escenario principal de Nachito (estilo Pou) -->
+                <div class="nachito-arena">
+                  <div class="nachito-mood-pill" aria-live="polite">
+                    <span class="js-nachito-mood">Nachito necesita mimos</span>
+                  </div>
+
+                  <div class="nachito-character" role="button" tabindex="0" aria-label="Hazle cariñito a Nachito">
+                    <div class="nachito-rug" aria-hidden="true"></div>
+
+                    <!-- Zona de sombrero sobre la cabeza de Nachito -->
+                    <div class="nachito-head-dropzone" aria-hidden="true"></div>
+                    <div class="nachito-worn-hat js-worn-hat" data-hat="" aria-hidden="true"></div>
+
+                    {% if entry.nachito_neutral %}
+                      <img class="nachito-img nachito-img--neutral" src="{{ entry.nachito_neutral }}" alt="Nachito" draggable="false">
+                    {% endif %}
+                    {% if entry.nachito_happy %}
+                      <img class="nachito-img nachito-img--happy" src="{{ entry.nachito_happy }}" alt="Nachito riendo" draggable="false">
+                    {% endif %}
+
+                    <div class="nachito-hearts-layer js-nachito-hearts" aria-hidden="true"></div>
+                  </div>
+                </div>
+
+                <!-- Columna derecha con los 3 gorritos arrastrables -->
+                <aside class="nachito-hat-rack" aria-label="Gorritos para Nachito">
+                  <span class="hat-rack-label">Gorritos</span>
+
+                  <button type="button" class="hat-slot" data-hat="santa" aria-label="Gorrito de Navidad">
+                    <svg class="hat-svg hat-svg--santa" viewBox="0 0 120 96" fill="none">
+                      <path d="M22 66 C26 24, 62 12, 92 34 C100 40, 102 52, 94 58 C84 52, 76 58, 74 66 Z" fill="#dc2626" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+                      <circle cx="98" cy="54" r="12" fill="#ffffff" stroke="#141414" stroke-width="4.5"/>
+                      <rect x="14" y="60" width="76" height="20" rx="10" fill="#ffffff" stroke="#141414" stroke-width="5"/>
+                    </svg>
+                    <span class="hat-name">Navidad</span>
+                  </button>
+
+                  <button type="button" class="hat-slot" data-hat="beanie" aria-label="Gorrito para el frío">
+                    <svg class="hat-svg hat-svg--beanie" viewBox="0 0 120 96" fill="none">
+                      <circle cx="60" cy="18" r="12" fill="#e0f2fe" stroke="#141414" stroke-width="4.5"/>
+                      <path d="M22 62 C22 30, 98 30, 98 62 Z" fill="#0284c7" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+                      <path d="M32 58 C38 42, 48 36, 60 36 C72 36, 82 42, 88 58" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+                      <rect x="16" y="58" width="88" height="22" rx="10" fill="#38bdf8" stroke="#141414" stroke-width="5"/>
+                      <path d="M38 60 V78 M60 60 V78 M82 60 V78" stroke="#0369a1" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="hat-name">Frío</span>
+                  </button>
+
+                  <button type="button" class="hat-slot" data-hat="chef" aria-label="Gorrito de chef">
+                    <svg class="hat-svg hat-svg--chef" viewBox="0 0 120 96" fill="none">
+                      <path d="M28 54 C14 52, 12 30, 30 26 C36 12, 60 10, 68 20 C84 10, 104 22, 98 40 C108 46, 100 58, 88 56 Z" fill="#ffffff" stroke="#141414" stroke-width="5" stroke-linejoin="round"/>
+                      <rect x="26" y="54" width="68" height="26" rx="7" fill="#f8fafc" stroke="#141414" stroke-width="5"/>
+                      <path d="M44 58 V76 M60 58 V76 M76 58 V76" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="hat-name">Chef</span>
+                  </button>
+
+                  <button type="button" class="hat-clear-btn js-clear-hat" aria-label="Quitar gorrito" hidden>
+                    Quitar
+                  </button>
+                </aside>
+              </div>
+
             {% elif slide.slide_type == 'video' %}
               <h2 class="slide-title anim-item">{{ slide.title }}</h2>
               <div class="video-card anim-item">
@@ -458,6 +531,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=20"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=21"></script>
 </body>
 </html>

@@ -53,11 +53,25 @@ def _serialize_slides(slides):
                         'right': parts[1] if len(parts) > 1 else '',
                     })
 
+        nachito_neutral = ''
+        nachito_happy = ''
+        if slide.slide_type == Slide.TYPE_NACHITO:
+            for item in items:
+                label_low = (item.label or '').lower()
+                if 'feliz' in label_low or 'riendo' in label_low:
+                    nachito_happy = item.get_image_url()
+                elif item.get_image_url() and not nachito_neutral:
+                    nachito_neutral = item.get_image_url()
+            if not nachito_happy and len(items) > 1:
+                nachito_happy = items[1].get_image_url()
+
         serialized.append({
             'obj': slide,
             'items': items,
             'soulmate_photos': soulmate_photos,
             'soulmate_rows': soulmate_rows,
+            'nachito_neutral': nachito_neutral,
+            'nachito_happy': nachito_happy,
             'chart_json': json.dumps(chart_data),
         })
     return serialized

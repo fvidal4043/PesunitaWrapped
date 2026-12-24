@@ -123,6 +123,27 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'mosaic-grid')
         self.assertContains(response, 'I%20Like%20Her.mp3')
 
+    def test_nachito_minigame_renders_characters_hats_and_suzuki_audio(self):
+        nachito = Slide.objects.create(
+            order=6,
+            slide_type=Slide.TYPE_NACHITO,
+            theme=Slide.THEME_WRAP_NACHITO,
+            title='Cuida a Nachito',
+            static_audio='audio/Suzuki.mp3',
+            audio_volume=0.22,
+        )
+        SlideItem.objects.create(slide=nachito, order=1, label='Neutro', static_image='images/NachitoNeutro.png')
+        SlideItem.objects.create(slide=nachito, order=2, label='Feliz', static_image='images/NachitoFeliz.png')
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'NachitoNeutro.png')
+        self.assertContains(response, 'NachitoFeliz.png')
+        self.assertContains(response, 'Suzuki.mp3')
+        self.assertContains(response, 'data-audio-volume="0.22"')
+        self.assertContains(response, 'data-hat="santa"')
+        self.assertContains(response, 'data-hat="beanie"')
+        self.assertContains(response, 'data-hat="chef"')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

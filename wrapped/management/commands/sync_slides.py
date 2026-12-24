@@ -135,4 +135,25 @@ class Command(BaseCommand):
             for idx in range(1, 10)
         ])
 
+        slide6, _ = Slide.objects.update_or_create(
+            order=6,
+            defaults={
+                'slide_type': Slide.TYPE_NACHITO,
+                'theme': Slide.THEME_WRAP_NACHITO,
+                'kicker': '',
+                'title': 'Cuida a Nachito',
+                'subtitle': 'Hazle cariñito con tu dedo o arrastra un gorrito',
+                'static_image': '',
+                'static_audio': 'audio/Suzuki.mp3',
+                'audio_start_seconds': 0,
+                'audio_volume': 0.22,
+                'is_published': True,
+            },
+        )
+        slide6.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(slide=slide6, order=1, label='Neutro', static_image='images/NachitoNeutro.png'),
+            SlideItem(slide=slide6, order=2, label='Feliz', static_image='images/NachitoFeliz.png'),
+        ])
+
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))
