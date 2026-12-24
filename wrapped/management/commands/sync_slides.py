@@ -232,7 +232,7 @@ class Command(BaseCommand):
                 ),
                 'static_image': '',
                 'static_audio': 'audio/Olivia Rodrigo - honeybee (Sub. Español + Lyrics).mp3',
-                'audio_start_seconds': 0,
+                'audio_start_seconds': 5,
                 'audio_volume': 0.42,
                 'is_published': True,
             },

@@ -197,6 +197,7 @@ class WrappedViewsTests(TestCase):
             subtitle='Rasca con tu dedo para descubrir el mensaje',
             body_text='Este año me hiciste muy feliz, amor.',
             static_audio='audio/Olivia Rodrigo - honeybee (Sub. Español + Lyrics).mp3',
+            audio_start_seconds=5,
         )
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
@@ -204,6 +205,7 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'scratch-canvas')
         self.assertContains(response, 'Este año me hiciste muy feliz, amor.')
         self.assertContains(response, 'honeybee')
+        self.assertContains(response, 'data-audio-start="5"')
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
