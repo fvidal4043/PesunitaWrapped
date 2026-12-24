@@ -601,11 +601,85 @@
   }
 
   // Top 3 Videos en Cinta de Cine (Slide 7)
+  const cinemaThumbTimers = new WeakMap();
+  let cinemaPreloadStarted = false;
+
+  function loadThumbMetadataOnce(vid) {
+    if (!vid || vid.dataset.loaded === '1') return;
+    const rawSrc = vid.dataset.src || vid.getAttribute('src');
+    if (!rawSrc) return;
+    vid.dataset.loaded = '1';
+    vid.preload = 'metadata';
+    vid.src = `${rawSrc}#t=0.4`;
+  }
+
+  function warmCinemaSequentially() {
+    if (cinemaPreloadStarted) return;
+    cinemaPreloadStarted = true;
+    const thumbs = Array.from(document.querySelectorAll('.cinema-thumb-video'));
+    let idx = 0;
+
+    function loadNext() {
+      if (idx >= thumbs.length || isCinemaVideoPlaying) return;
+      const vid = thumbs[idx];
+      idx += 1;
+      if (vid.dataset.loaded === '1') {
+        loadNext();
+        return;
+      }
+      vid.addEventListener('loadeddata', () => setTimeout(loadNext, 120), { once: true });
+      vid.addEventListener('error', () => setTimeout(loadNext, 120), { once: true });
+      loadThumbMetadataOnce(vid);
+      // Respaldo por si loadeddata tarda
+      setTimeout(loadNext, 1800);
+    }
+
+    loadNext();
+  }
+
+  function stopCinemaThumbRotation(wrap) {
+    const existing = cinemaThumbTimers.get(wrap);
+    if (existing) {
+      clearInterval(existing);
+      cinemaThumbTimers.delete(wrap);
+    }
+  }
+
+  function playOnlyFrameThumbs(wrap, frameIndex) {
+    const frames = Array.from(wrap.querySelectorAll('.cinema-frame'));
+    frames.forEach((f, idx) => {
+      const vids = Array.from(f.querySelectorAll('.cinema-thumb-video'));
+      const shouldPlay = idx === frameIndex && !isCinemaVideoPlaying;
+      f.classList.toggle('is-playing-thumb', shouldPlay);
+      vids.forEach((vid) => {
+        loadThumbMetadataOnce(vid);
+        if (shouldPlay) {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    });
+  }
+
   function syncCinemaSlides(activeSlide) {
     isCinemaVideoPlaying = false;
+
+    // Pre-carga secuencial silenciosa cuando llega a la slide previa (Nachito) o a Cine
+    const nextSlide = slides[currentIndex + 1];
+    if (
+      activeSlide.dataset.type === 'cinema'
+      || (nextSlide && nextSlide.dataset.type === 'cinema')
+    ) {
+      warmCinemaSequentially();
+    }
+
     slides.forEach((slide) => {
       const wrap = slide.querySelector('.cinema-wrap');
       if (!wrap) return;
+      stopCinemaThumbRotation(wrap);
+
       const modal = wrap.querySelector('.cinema-modal');
       const player = wrap.querySelector('.cinema-player-video');
       const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
@@ -620,14 +694,21 @@
         player.load();
       }
 
-      thumbs.forEach((vid) => {
-        if (slide === activeSlide) {
-          vid.muted = true;
-          vid.play().catch(() => {});
-        } else {
-          vid.pause();
+      if (slide === activeSlide) {
+        let activeThumbIdx = 0;
+        playOnlyFrameThumbs(wrap, activeThumbIdx);
+        const framesCount = wrap.querySelectorAll('.cinema-frame').length;
+        if (framesCount > 1) {
+          const timerId = setInterval(() => {
+            if (isCinemaVideoPlaying) return;
+            activeThumbIdx = (activeThumbIdx + 1) % framesCount;
+            playOnlyFrameThumbs(wrap, activeThumbIdx);
+          }, 2600);
+          cinemaThumbTimers.set(wrap, timerId);
         }
-      });
+      } else {
+        thumbs.forEach((vid) => vid.pause());
+      }
     });
   }
 
@@ -637,6 +718,7 @@
     const thumbs = Array.from(wrap.querySelectorAll('.cinema-thumb-video'));
     const modal = wrap.querySelector('.cinema-modal');
     const player = wrap.querySelector('.cinema-player-video');
+    const loadingEl = wrap.querySelector('.js-cinema-loading');
     const closeBtn = wrap.querySelector('.cinema-modal-close');
     const badgeEl = wrap.querySelector('.js-cinema-badge');
     const partsWrap = wrap.querySelector('.js-cinema-parts');
@@ -645,6 +727,10 @@
     let activeClips = [];
     let activeClipIdx = 0;
     let activeLabel = '';
+
+    function setLoading(show) {
+      if (loadingEl) loadingEl.hidden = !show;
+    }
 
     function playClipIndex(idx) {
       if (!player || !activeClips.length) return;
@@ -657,6 +743,7 @@
         audioEl.pause();
       }
 
+      setLoading(true);
       player.src = activeClips[activeClipIdx];
       player.muted = false;
       player.play().catch(() => {});
@@ -675,10 +762,12 @@
       if (badgeEl) badgeEl.textContent = activeLabel;
 
       if (partsWrap) {
-        partsWrap.hidden = activeClips.length <= 1;
+        const hasMultiple = activeClips.length > 1;
+        partsWrap.hidden = !hasMultiple;
+        partsWrap.style.display = hasMultiple ? 'flex' : 'none';
       }
 
-      // Pausa los thumbs en silencio para no competir en el teléfono
+      // Libera todo el ancho de banda pausando las miniaturas inmediatamente
       thumbs.forEach((v) => v.pause());
 
       modal.classList.add('is-open');
@@ -688,6 +777,7 @@
 
     function closeCinemaModal() {
       isCinemaVideoPlaying = false;
+      setLoading(false);
       if (player) {
         player.pause();
         player.removeAttribute('src');
@@ -697,12 +787,8 @@
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
       }
-      // Reactiva las miniaturas silenciosas de la cinta
       if (slides[currentIndex] === slideEl) {
-        thumbs.forEach((v) => {
-          v.muted = true;
-          v.play().catch(() => {});
-        });
+        playOnlyFrameThumbs(wrap, 0);
         // Reanuda la música del slide si la música está activada
         if (musicEnabled && audioEl) {
           playAudioNow(
@@ -731,12 +817,15 @@
     });
 
     if (player) {
-      player.addEventListener('play', () => {
+      player.addEventListener('playing', () => {
+        setLoading(false);
         isCinemaVideoPlaying = true;
         if (audioEl && !audioEl.paused) {
           audioEl.pause();
         }
       });
+      player.addEventListener('canplay', () => setLoading(false));
+      player.addEventListener('waiting', () => setLoading(true));
 
       // Si es el #3 con 2 clips (3.1 y 3.2), pasa automáticamente del 3.1 al 3.2 al terminar
       player.addEventListener('ended', () => {

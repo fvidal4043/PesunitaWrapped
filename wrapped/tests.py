@@ -185,6 +185,7 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'slide7_video3.1.mp4')
         self.assertContains(response, 'slide7_video3.2.mp4')
         self.assertContains(response, '2 nominados')
+        self.assertContains(response, 'cinema-loading')
         self.assertContains(response, 'Fruto')
 
     def test_access_code_redirects_to_lock(self):
