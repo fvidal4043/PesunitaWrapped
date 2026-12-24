@@ -67,6 +67,7 @@ class Slide(models.Model):
     TYPE_CAROUSEL = 'carousel'
     TYPE_SOULMATE = 'soulmate'
     TYPE_MOSAIC = 'mosaic'
+    TYPE_BAKERY = 'bakery'
     TYPE_NACHITO = 'nachito'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
@@ -82,6 +83,7 @@ class Slide(models.Model):
         (TYPE_CAROUSEL, 'Carrusel giratorio de fotos'),
         (TYPE_SOULMATE, 'Tu Alma Gemela (Match)'),
         (TYPE_MOSAIC, 'Mosaico de fotos interactivo'),
+        (TYPE_BAKERY, 'Abanico de fotos con guiño'),
         (TYPE_NACHITO, 'Minijuego Nachito (Pou)'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
@@ -94,6 +96,7 @@ class Slide(models.Model):
     THEME_WRAP_ICE = 'wrapped_ice_lime'
     THEME_WRAP_SOULMATE = 'wrapped_soulmate'
     THEME_WRAP_NACHITO = 'wrapped_nachito'
+    THEME_WRAP_BAKERY = 'wrapped_bakery'
     THEME_SPOTIFY = 'spotify_neon'
     THEME_SUNSET = 'sunset_love'
     THEME_MIDNIGHT = 'midnight_gold'
@@ -108,6 +111,7 @@ class Slide(models.Model):
         (THEME_WRAP_ICE, 'Wrapped 2026 Hielo y Lima (Azul Cielo y Lima)'),
         (THEME_WRAP_SOULMATE, 'Wrapped 2026 Alma Gemela (Negro, Rosa y Lima)'),
         (THEME_WRAP_NACHITO, 'Wrapped 2026 Nachito (Crema Cálido y Pastel)'),
+        (THEME_WRAP_BAKERY, 'Wrapped 2026 Repostería (Cacao, Rosa y Crema)'),
         (THEME_SUNSET, 'Atardecer Romántico (Coral y Morado)'),
         (THEME_SPOTIFY, 'Spotify Neón (Verde y Negro)'),
         (THEME_CHRISTMAS, 'Navidad Cálida (Rojo y Pino)'),

@@ -144,6 +144,22 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'data-hat="beanie"')
         self.assertContains(response, 'data-hat="chef"')
 
+    def test_bakery_slide_renders_pastries_peek_and_beatles(self):
+        bakery = Slide.objects.create(
+            order=6,
+            slide_type=Slide.TYPE_BAKERY,
+            theme=Slide.THEME_WRAP_BAKERY,
+            subtitle='Además me llena de orgullo verte incursionando en repostería y ver lo feliz que te hace, además de los pasteles preciosos que estás haciendo, la neta la neta',
+            static_image='images/NachitoFeliz.png',
+            static_audio='audio/The Beatles - Something.mp3',
+        )
+        SlideItem.objects.create(slide=bakery, order=1, label='Pastel 1', static_image='images/slide5.5_1.jpeg')
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'slide5.5_1.jpeg')
+        self.assertContains(response, 'nachito-peek')
+        self.assertContains(response, 'Something.mp3')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

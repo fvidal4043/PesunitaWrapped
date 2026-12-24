@@ -594,8 +594,108 @@
     syncOrbitCarousels(activeSlide);
     syncSoulmateSequence(activeSlide);
     syncMosaicSpotlights(activeSlide);
+    syncBakeryFans(activeSlide);
     updateMusicButton();
   }
+
+  // Abanico de repostería (Slide 5.5) y guiño de Nachito asomándose
+  const bakeryTimers = new WeakMap();
+  const bakeryStates = new WeakMap();
+
+  function setBakeryCard(fan, targetIdx) {
+    const cards = Array.from(fan.querySelectorAll('.bakery-card'));
+    if (!cards.length) return;
+    const total = cards.length;
+    const activeIdx = ((targetIdx % total) + total) % total;
+    const leftIdx = (activeIdx - 1 + total) % total;
+    const rightIdx = (activeIdx + 1) % total;
+    bakeryStates.set(fan, activeIdx);
+
+    cards.forEach((card, idx) => {
+      card.classList.remove('is-active', 'is-left', 'is-right');
+      if (idx === activeIdx) {
+        card.classList.add('is-active');
+      } else if (idx === leftIdx) {
+        card.classList.add('is-left');
+      } else if (idx === rightIdx) {
+        card.classList.add('is-right');
+      }
+    });
+  }
+
+  function resetBakeryTimer(fan) {
+    const existing = bakeryTimers.get(fan);
+    if (existing) {
+      clearInterval(existing);
+      bakeryTimers.delete(fan);
+    }
+    const cards = fan.querySelectorAll('.bakery-card');
+    if (cards.length > 1) {
+      const timerId = setInterval(() => {
+        const cur = bakeryStates.get(fan) || 0;
+        setBakeryCard(fan, cur + 1);
+      }, 2800);
+      bakeryTimers.set(fan, timerId);
+    }
+  }
+
+  function syncBakeryFans(activeSlide) {
+    slides.forEach((slide) => {
+      const fan = slide.querySelector('.bakery-fan');
+      if (!fan) return;
+      const existing = bakeryTimers.get(fan);
+      if (existing) {
+        clearInterval(existing);
+        bakeryTimers.delete(fan);
+      }
+      if (slide === activeSlide) {
+        setBakeryCard(fan, 0);
+        resetBakeryTimer(fan);
+      }
+    });
+  }
+
+  document.querySelectorAll('.bakery-fan').forEach((fan) => {
+    const stage = fan.querySelector('.bakery-stage');
+    if (!stage) return;
+    let bTouchX = 0;
+    let bTouchY = 0;
+
+    stage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cur = bakeryStates.get(fan) || 0;
+      setBakeryCard(fan, cur + 1);
+      resetBakeryTimer(fan);
+    });
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        bTouchX = e.touches[0].clientX;
+        bTouchY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = bTouchX - e.changedTouches[0].clientX;
+      const dy = bTouchY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+        e.stopPropagation();
+        const cur = bakeryStates.get(fan) || 0;
+        setBakeryCard(fan, dx > 0 ? cur + 1 : cur - 1);
+        resetBakeryTimer(fan);
+      }
+    }, { passive: true });
+  });
+
+  document.querySelectorAll('.nachito-peek').forEach((peek) => {
+    peek.addEventListener('click', (e) => {
+      e.stopPropagation();
+      peek.classList.remove('is-wiggling');
+      void peek.offsetWidth;
+      peek.classList.add('is-wiggling');
+      playNachitoGiggle();
+    });
+  });
 
   // Mosaico 3x3 interactivo (Slide 5)
   const mosaicTimers = new WeakMap();

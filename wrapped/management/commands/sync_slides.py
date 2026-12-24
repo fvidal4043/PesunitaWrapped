@@ -135,8 +135,37 @@ class Command(BaseCommand):
             for idx in range(1, 10)
         ])
 
-        slide6, _ = Slide.objects.update_or_create(
+        slide5_5, _ = Slide.objects.update_or_create(
             order=6,
+            defaults={
+                'slide_type': Slide.TYPE_BAKERY,
+                'theme': Slide.THEME_WRAP_BAKERY,
+                'kicker': '',
+                'title': '',
+                'subtitle': (
+                    'Además me llena de orgullo verte incursionando en repostería y ver lo feliz '
+                    'que te hace, además de los pasteles preciosos que estás haciendo, la neta la neta'
+                ),
+                'static_image': 'images/NachitoFeliz.png',
+                'static_audio': 'audio/The Beatles - Something.mp3',
+                'audio_start_seconds': 0,
+                'audio_volume': 0.5,
+                'is_published': True,
+            },
+        )
+        slide5_5.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(
+                slide=slide5_5,
+                order=idx,
+                label=f'Pastel {idx}',
+                static_image=f'images/slide5.5_{idx}.jpeg',
+            )
+            for idx in range(1, 4)
+        ])
+
+        slide6, _ = Slide.objects.update_or_create(
+            order=7,
             defaults={
                 'slide_type': Slide.TYPE_NACHITO,
                 'theme': Slide.THEME_WRAP_NACHITO,
