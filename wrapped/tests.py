@@ -195,13 +195,15 @@ class WrappedViewsTests(TestCase):
             theme=Slide.THEME_WRAP_LETTER,
             title='Para mi monita tikitita',
             subtitle='Rasca con tu dedo para descubrir el mensaje',
-            body_text='Texto temporal de prueba para rasca y gana.',
+            body_text='Este año me hiciste muy feliz, amor.',
+            static_audio='audio/Olivia Rodrigo - honeybee (Sub. Español + Lyrics).mp3',
         )
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Para mi monita tikitita')
         self.assertContains(response, 'scratch-canvas')
-        self.assertContains(response, 'Texto temporal de prueba para rasca y gana.')
+        self.assertContains(response, 'Este año me hiciste muy feliz, amor.')
+        self.assertContains(response, 'honeybee')
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'

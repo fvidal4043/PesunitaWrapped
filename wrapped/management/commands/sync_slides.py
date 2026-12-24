@@ -222,16 +222,18 @@ class Command(BaseCommand):
                 'title': 'Para mi monita tikitita',
                 'subtitle': 'Rasca con tu dedo para descubrir el mensaje',
                 'body_text': (
-                    'Aquí irá tu carta larga y bonita de Navidad.\n\n'
-                    'Este es un texto temporal de ejemplo para probar cómo se va revelando poco a poco '
-                    'mientras rascas la tarjeta dorada con tu dedo.\n\n'
-                    'Cuando me envíes tu texto definitivo, lo reemplazamos aquí al instante para dejarlo '
-                    'listo para Monita.'
+                    'Este año me hiciste muy feliz, amor. Pude volver a conocerte, ver lo que te apasiona, '
+                    'tus miedos, lo valiente que eres al aceptar desafíos y cambios, y lo tenaz que eres '
+                    'enfrentando tus luchas.\n\n'
+                    'El año que viene es incierto y traerá cambios, pero de lo que sí estoy seguro es que, '
+                    'sea lo que sea que nos espere, quiero seguir acompañándote, estar a tu lado viéndote '
+                    'crecer como persona y apoyarte en cada batalla. Me haces extremadamente feliz, monita, '
+                    'y quiero hacerte igual de feliz. Te amo tantito, ¿sí?'
                 ),
                 'static_image': '',
-                'static_audio': '',
+                'static_audio': 'audio/Olivia Rodrigo - honeybee (Sub. Español + Lyrics).mp3',
                 'audio_start_seconds': 0,
-                'audio_volume': 0.45,
+                'audio_volume': 0.42,
                 'is_published': True,
             },
         )

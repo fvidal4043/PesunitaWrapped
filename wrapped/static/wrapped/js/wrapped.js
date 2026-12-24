@@ -751,7 +751,7 @@
         sampled += 1;
         if (pixels[i] < 128) cleared += 1;
       }
-      if (sampled > 0 && cleared / sampled >= 0.36) {
+      if (sampled > 0 && cleared / sampled >= 0.52) {
         revealWholeCard();
       }
     }
