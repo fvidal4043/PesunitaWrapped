@@ -825,10 +825,15 @@ body[data-active-theme="wrapped_letter"] {
   border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 700;
+  line-height: 1.35;
   text-align: center;
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   animation: giftPromptPulse 1.6s ease-in-out infinite;
+}
+
+.gift-overlay.is-timer-locked .gift-prompt-pill {
+  border-radius: 20px;
 }
 
 @keyframes giftPromptPulse {

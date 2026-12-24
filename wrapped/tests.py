@@ -234,6 +234,8 @@ class WrappedViewsTests(TestCase):
         self.assertContains(locked_resp, 'data-timer-locked="1"')
         self.assertContains(locked_resp, 'giftCountdownBox')
         self.assertContains(locked_resp, 'giftSecretBtn')
+        self.assertContains(locked_resp, 'Un regalo especial mi bb tiktitia')
+        self.assertContains(locked_resp, 'Espera hasta el 25 para abrirlo')
 
         preview_resp = self.client.get(reverse('wrapped:home') + '?preview=1')
         self.assertEqual(preview_resp.status_code, 200)
