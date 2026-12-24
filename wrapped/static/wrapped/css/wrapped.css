@@ -222,6 +222,314 @@ body {
   z-index: 10;
 }
 
+/* Mantiene pausadas las animaciones de entrada del slide 1 hasta romper el regalo */
+.slide.is-gift-locked .anim-item {
+  opacity: 0;
+  animation: none !important;
+}
+
+/* Pantalla previa: Regalo de pantalla completa para romper con el dedo */
+.gift-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.gift-overlay.is-unwrapped {
+  pointer-events: none;
+}
+
+.gift-paper-wrap {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.08s ease;
+}
+
+.gift-overlay.is-shaking .gift-paper-wrap {
+  animation: giftShake 0.22s ease;
+}
+
+@keyframes giftShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-4px, 2px) rotate(-0.8deg); }
+  50% { transform: translate(4px, -2px) rotate(0.8deg); }
+  75% { transform: translate(-3px, -1px) rotate(-0.4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.gift-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  overflow: hidden;
+  background: linear-gradient(155deg, #be123c 0%, #881337 52%, #4c0519 100%);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+.gift-half--left {
+  left: 0;
+  box-shadow: inset -10px 0 24px rgba(0, 0, 0, 0.25);
+}
+
+.gift-half--right {
+  right: 0;
+  box-shadow: inset 10px 0 24px rgba(0, 0, 0, 0.25);
+}
+
+.gift-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.18) 0 14px,
+      transparent 14px 36px
+    ),
+    radial-gradient(circle at 25% 25%, rgba(253, 224, 71, 0.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 65%, rgba(253, 224, 71, 0.45) 0 2px, transparent 3px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.gift-overlay.is-unwrapped .gift-half--left {
+  transform: translateX(-115%) rotate(-10deg);
+  opacity: 0;
+}
+
+.gift-overlay.is-unwrapped .gift-half--right {
+  transform: translateX(115%) rotate(10deg);
+  opacity: 0;
+}
+
+.gift-tear-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(200, 255, 50, 0.85), rgba(56, 189, 248, 0.45) 35%, transparent 65%);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.gift-crack-svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 140px;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.gift-crack-hole {
+  fill: #0b0b10;
+  filter: drop-shadow(0 0 14px rgba(200, 255, 50, 0.8));
+}
+
+.gift-crack-edge {
+  fill: none;
+  stroke: #fef3c7;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.gift-ribbon {
+  position: absolute;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #b45309 100%);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.gift-ribbon--v {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 34px;
+  transform: translateX(-50%);
+}
+
+.gift-ribbon--h {
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 34px;
+  transform: translateY(-50%);
+}
+
+.gift-bow {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  z-index: 5;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  animation: bowIdle 2.8s ease-in-out infinite;
+}
+
+@keyframes bowIdle {
+  0%, 100% { transform: translate(-50%, -52%) scale(1); }
+  50% { transform: translate(-50%, -52%) scale(1.06); }
+}
+
+.gift-overlay.is-ripping .gift-ribbon--v,
+.gift-overlay.is-ripping .gift-ribbon--h {
+  opacity: 0.7;
+}
+
+.gift-overlay.is-unwrapped .gift-ribbon--v {
+  transform: translateX(-50%) scaleX(2.4);
+  opacity: 0;
+}
+
+.gift-overlay.is-unwrapped .gift-ribbon--h {
+  transform: translateY(-50%) scaleY(2.2);
+  opacity: 0;
+}
+
+.gift-overlay.is-unwrapped .gift-bow {
+  transform: translate(-50%, -140%) scale(1.4) rotate(18deg);
+  opacity: 0;
+}
+
+.gift-tag {
+  position: absolute;
+  top: calc(46% + 52px);
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  z-index: 6;
+  background: #fffbeb;
+  color: #1c1917;
+  padding: 12px 18px 12px 24px;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 210px;
+  transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.gift-tag-hole {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #881337;
+}
+
+.gift-tag-to {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #9f1239;
+}
+
+.gift-tag-title {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+  color: #1c1917;
+}
+
+.gift-overlay.is-unwrapped .gift-tag {
+  transform: translate(-50%, 60px) rotate(12deg) scale(0.8);
+  opacity: 0;
+}
+
+.gift-prompt {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.gift-overlay.is-unwrapped .gift-prompt {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.gift-prompt-pill {
+  background: rgba(11, 11, 16, 0.82);
+  color: #ffffff;
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  animation: giftPromptPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes giftPromptPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.gift-progress-bar {
+  width: min(240px, 72vw);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.gift-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #fde047, #c8ff32, #38bdf8);
+  transition: width 0.14s ease-out;
+}
+
+.gift-particles-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+}
+
+.gift-particle {
+  position: absolute;
+  font-size: 1.25rem;
+  pointer-events: none;
+  animation: giftBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes giftBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
 /* Temas de color inspirados en Spotify Wrapped 2025/2026 */
 .theme-wrapped_aurora {
   background: #0b0b10;

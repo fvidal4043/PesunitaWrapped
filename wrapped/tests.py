@@ -40,6 +40,7 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'Mi regalo especial para mi niña, a pesar de la distancia')
         self.assertNotContains(response, 'EDICIÓN ESPECIAL')
         self.assertContains(response, 'id="wrappedAudio"')
+        self.assertContains(response, 'id="giftOverlay"')
 
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'

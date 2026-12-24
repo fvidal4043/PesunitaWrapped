@@ -7,12 +7,21 @@
   const viewport = document.getElementById('slidesViewport');
   const audioEl = document.getElementById('wrappedAudio');
   const musicToggle = document.getElementById('musicToggle');
+  const giftOverlay = document.getElementById('giftOverlay');
+  const giftProgressFill = document.getElementById('giftProgressFill');
+  const giftPromptText = document.getElementById('giftPromptText');
+  const giftCrackHole = document.getElementById('giftCrackHole');
+  const giftCrackLine = document.getElementById('giftCrackLine');
+  const giftTearGlow = document.getElementById('giftTearGlow');
+  const giftParticlesLayer = document.getElementById('giftParticlesLayer');
 
   if (!slides.length) return;
 
   let currentIndex = 0;
   let musicEnabled = true; // Siempre activa por defecto
   let audioActuallyPlaying = false;
+  let audioPrimed = false;
+  let giftOpened = !giftOverlay;
   let currentTrackUrl = audioEl ? (audioEl.getAttribute('src') || '') : '';
   const defaultTrackUrl = audioEl ? (audioEl.dataset.defaultSrc || '') : '';
   const chartInstances = new Map();
@@ -46,7 +55,7 @@
     return defaultTrackUrl || currentTrackUrl;
   }
 
-  function playAudioNow(targetUrl) {
+  function playAudioNow(targetUrl, restartFromZero = false) {
     if (!audioEl || !musicEnabled) return;
     const urlToPlay = targetUrl || currentTrackUrl || defaultTrackUrl;
     if (!urlToPlay) return;
@@ -56,7 +65,15 @@
       audioEl.src = urlToPlay;
     }
 
-    audioEl.volume = 0.45;
+    audioEl.muted = false;
+    audioEl.volume = 0.5;
+    if (restartFromZero) {
+      try {
+        audioEl.currentTime = 0;
+      } catch {
+        // Ignora si aún no carga metadata
+      }
+    }
     const playPromise = audioEl.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
@@ -71,11 +88,24 @@
     }
   }
 
-  // Intenta reproducir apenas carga la página; si el navegador bloquea autoplay,
-  // se desbloquea automáticamente en el primer toque/clic en cualquier parte.
+  // Pre-autoriza el <audio> en silencio durante el primer toque sobre el regalo
+  // para que iOS/Android permitan arrancar el sonido exacto al romperse el papel.
+  function primeAudioSilently() {
+    if (!audioEl || audioPrimed || !musicEnabled) return;
+    audioEl.muted = true;
+    const p = audioEl.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        audioPrimed = true;
+      }).catch(() => {});
+    }
+  }
+
+  // Desbloqueo general tras abrir el regalo si hiciera falta
   function unlockAudioOnFirstGesture(e) {
+    if (!giftOpened) return;
     if (e && e.target && e.target.closest && e.target.closest('#musicToggle')) return;
-    if (!audioEl || !musicEnabled || !audioEl.paused) return;
+    if (!audioEl || !musicEnabled || (!audioEl.paused && !audioEl.muted)) return;
     const activeSlide = slides[currentIndex];
     if (activeSlide && activeSlide.querySelector('video.slide-video')) return;
     playAudioNow(resolveTargetAudioUrl(activeSlide));
@@ -83,29 +113,15 @@
 
   if (audioEl) {
     audioEl.addEventListener('play', () => {
-      audioActuallyPlaying = true;
-      updateMusicButton();
+      if (!audioEl.muted) {
+        audioActuallyPlaying = true;
+        updateMusicButton();
+      }
     });
     audioEl.addEventListener('pause', () => {
       if (!musicEnabled) {
         audioActuallyPlaying = false;
         updateMusicButton();
-      }
-    });
-    audioEl.addEventListener('canplay', () => {
-      if (musicEnabled && audioEl.paused) {
-        const activeSlide = slides[currentIndex];
-        if (!activeSlide || !activeSlide.querySelector('video.slide-video')) {
-          playAudioNow(resolveTargetAudioUrl(activeSlide));
-        }
-      }
-    });
-    window.addEventListener('load', () => {
-      if (musicEnabled && audioEl.paused) {
-        const activeSlide = slides[currentIndex];
-        if (!activeSlide || !activeSlide.querySelector('video.slide-video')) {
-          playAudioNow(resolveTargetAudioUrl(activeSlide));
-        }
       }
     });
 
@@ -252,7 +268,7 @@
       return;
     }
 
-    if (musicEnabled) {
+    if (musicEnabled && giftOpened) {
       playAudioNow(resolveTargetAudioUrl(activeSlide));
     }
   }
@@ -388,6 +404,158 @@
     }, { passive: true });
   }
 
-  // Inicializar primer slide e intentar arrancar la música
+  // Inicializar primer slide e interacción del regalo
+  function spawnParticles(clientX, clientY, count = 4, symbols = ['✨', '❤️', '🎀', '💥']) {
+    if (!giftParticlesLayer || !giftOverlay) return;
+    const rect = giftOverlay.getBoundingClientRect();
+    const x = clientX ? clientX - rect.left : rect.width / 2;
+    const y = clientY ? clientY - rect.top : rect.height / 2;
+
+    for (let i = 0; i < count; i += 1) {
+      const p = document.createElement('span');
+      p.className = 'gift-particle';
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      p.style.left = `${x}px`;
+      p.style.top = `${y}px`;
+      p.style.setProperty('--dx', `${(Math.random() - 0.5) * 180}px`);
+      p.style.setProperty('--dy', `${(Math.random() - 0.7) * 190}px`);
+      p.style.setProperty('--rot', `${(Math.random() - 0.5) * 220}deg`);
+      giftParticlesLayer.appendChild(p);
+      setTimeout(() => p.remove(), 900);
+    }
+  }
+
+  function updateTearVisuals(progress) {
+    if (giftProgressFill) {
+      giftProgressFill.style.width = `${progress}%`;
+    }
+    if (giftTearGlow) {
+      giftTearGlow.style.opacity = `${Math.min(0.95, progress / 100)}`;
+      giftTearGlow.style.transform = `scale(${0.35 + (progress / 100) * 0.9})`;
+    }
+    if (giftCrackHole && giftCrackLine) {
+      const halfSpan = (progress / 100) * 350;
+      const spread = (progress / 100) * 44;
+      const topY = Math.max(0, 350 - halfSpan);
+      const botY = Math.min(700, 350 + halfSpan);
+      const midTop = 350 - halfSpan * 0.45;
+      const midBot = 350 + halfSpan * 0.45;
+
+      const leftPts = [
+        `60,${topY}`,
+        `${60 - spread * 0.55},${midTop}`,
+        `${60 - spread},${350}`,
+        `${60 - spread * 0.6},${midBot}`,
+        `60,${botY}`,
+      ];
+      const rightPts = [
+        `${60 + spread * 0.6},${midBot}`,
+        `${60 + spread},${350}`,
+        `${60 + spread * 0.55},${midTop}`,
+      ];
+
+      giftCrackHole.setAttribute('points', [...leftPts, ...rightPts].join(' '));
+      giftCrackLine.setAttribute('points', leftPts.join(' '));
+      giftCrackLine.style.opacity = progress > 5 ? '1' : '0';
+    }
+
+    if (giftPromptText) {
+      if (progress >= 70) {
+        giftPromptText.textContent = '🔥 ¡Ya casi se rompe, sigue!';
+      } else if (progress >= 30) {
+        giftPromptText.textContent = '✨ ¡Se está rasgando! Sigue con el dedo';
+      }
+    }
+  }
+
+  function openGift() {
+    if (giftOpened || !giftOverlay) return;
+    giftOpened = true;
+    updateTearVisuals(100);
+
+    const rect = giftOverlay.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ['❤️', '💖', '✨', '🎉', '💕', '🌟']);
+
+    giftOverlay.classList.add('is-unwrapped');
+
+    // Desbloquea la animación de entrada del primer slide justo al romperse el regalo
+    const firstSlide = slides[0];
+    if (firstSlide) {
+      firstSlide.classList.remove('is-gift-locked');
+      firstSlide.classList.remove('slide--active');
+      void firstSlide.offsetWidth;
+      firstSlide.classList.add('slide--active');
+    }
+
+    // Arranca la música desde el principio al abrir el regalo
+    if (musicEnabled) {
+      playAudioNow(resolveTargetAudioUrl(firstSlide), true);
+    }
+
+    setTimeout(() => {
+      giftOverlay.style.display = 'none';
+    }, 850);
+  }
+
+  if (giftOverlay) {
+    let tearProgress = 0;
+    let isPressing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let lastBurstAt = 0;
+
+    function addTear(amount, x, y) {
+      if (giftOpened) return;
+      primeAudioSilently();
+      tearProgress = Math.min(100, tearProgress + amount);
+      giftOverlay.classList.add('is-ripping');
+      giftOverlay.classList.remove('is-shaking');
+      void giftOverlay.offsetWidth;
+      giftOverlay.classList.add('is-shaking');
+
+      const now = performance.now();
+      if (now - lastBurstAt > 90) {
+        spawnParticles(x, y, 4);
+        lastBurstAt = now;
+      }
+
+      updateTearVisuals(tearProgress);
+      if (tearProgress >= 100) {
+        openGift();
+      }
+    }
+
+    giftOverlay.addEventListener('pointerdown', (e) => {
+      isPressing = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      addTear(15, e.clientX, e.clientY);
+    });
+
+    giftOverlay.addEventListener('pointermove', (e) => {
+      if (!isPressing && e.pointerType === 'mouse') return;
+      if (giftOpened) return;
+      const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+      if (dist >= 16) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        addTear(Math.min(10, dist * 0.16), e.clientX, e.clientY);
+      }
+    });
+
+    ['pointerup', 'pointercancel'].forEach((evt) => {
+      giftOverlay.addEventListener(evt, () => {
+        isPressing = false;
+      });
+    });
+
+    giftOverlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        addTear(25, 0, 0);
+      }
+    });
+  }
+
   goToSlide(0);
 })();

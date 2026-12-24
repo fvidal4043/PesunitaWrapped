@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=6">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -18,11 +18,69 @@
         id="wrappedAudio"
         src="{{ initial_audio_url }}"
         data-default-src="{{ default_audio_url }}"
-        autoplay
         playsinline
         preload="auto"
         loop
       ></audio>
+    {% endif %}
+
+    {% if slides %}
+      <!-- Pantalla previa: Regalo interactivo para romper con el dedo -->
+      <div class="gift-overlay" id="giftOverlay" role="button" tabindex="0" aria-label="Rompe el regalo con tu dedo para abrir PesuñitaWrapped 2026">
+        <div class="gift-paper-wrap" id="giftPaperWrap">
+          <div class="gift-half gift-half--left">
+            <div class="gift-pattern"></div>
+          </div>
+          <div class="gift-half gift-half--right">
+            <div class="gift-pattern"></div>
+          </div>
+
+          <!-- Luz interior y grieta central que crece al rasgar -->
+          <div class="gift-tear-glow" id="giftTearGlow"></div>
+          <svg class="gift-crack-svg" id="giftCrackSvg" viewBox="0 0 120 700" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="gift-crack-hole" id="giftCrackHole" points="60,350 60,350 60,350 60,350" />
+            <polyline class="gift-crack-edge" id="giftCrackLine" points="60,350 60,350" />
+          </svg>
+
+          <!-- Cintas y moño central -->
+          <div class="gift-ribbon gift-ribbon--v"></div>
+          <div class="gift-ribbon gift-ribbon--h"></div>
+          <div class="gift-bow" id="giftBow" aria-hidden="true">
+            <svg viewBox="0 0 160 110" width="136" height="94">
+              <defs>
+                <linearGradient id="bowGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+              </defs>
+              <path d="M80 55 C45 10, 8 15, 18 52 C26 80, 62 70, 80 55 Z" fill="url(#bowGold)" stroke="#78350f" stroke-width="2.5"/>
+              <path d="M80 55 C115 10, 152 15, 142 52 C134 80, 98 70, 80 55 Z" fill="url(#bowGold)" stroke="#78350f" stroke-width="2.5"/>
+              <path d="M72 60 L48 104 L68 95 L78 65 Z" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+              <path d="M88 60 L112 104 L92 95 L82 65 Z" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+              <ellipse cx="80" cy="56" rx="15" ry="13" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+            </svg>
+          </div>
+
+          <!-- Etiqueta del regalo -->
+          <div class="gift-tag">
+            <span class="gift-tag-hole"></span>
+            <span class="gift-tag-to">Para: {{ config.recipient_name|default:"Monita" }} 🎁</span>
+            <span class="gift-tag-title">PesuñitaWrapped 2026</span>
+          </div>
+        </div>
+
+        <div class="gift-prompt">
+          <div class="gift-prompt-pill" id="giftPromptText">
+            👆 ¡Frota o toca rápido para romper el regalo!
+          </div>
+          <div class="gift-progress-bar">
+            <div class="gift-progress-fill" id="giftProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="gift-particles-layer" id="giftParticlesLayer" aria-hidden="true"></div>
+      </div>
     {% endif %}
 
     <!-- Barra superior estilo Spotify Wrapped -->
@@ -64,7 +122,7 @@
       {% for entry in slides %}
         {% with slide=entry.obj %}
         <section
-          class="slide theme-{{ slide.theme }} {% if forloop.first %}slide--active{% endif %}"
+          class="slide theme-{{ slide.theme }} {% if forloop.first %}slide--active is-gift-locked{% endif %}"
           data-index="{{ forloop.counter0 }}"
           data-type="{{ slide.slide_type }}"
           data-audio-url="{{ slide.get_audio_url }}"
@@ -255,6 +313,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=5"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=6"></script>
 </body>
 </html>
