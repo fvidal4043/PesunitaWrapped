@@ -460,10 +460,15 @@
     }
 
     if (giftPromptText) {
-      if (progress >= 70) {
-        giftPromptText.textContent = '🔥 ¡Ya casi se rompe, sigue!';
-      } else if (progress >= 30) {
-        giftPromptText.textContent = '✨ ¡Se está rasgando! Sigue con el dedo';
+      if (progress >= 82) {
+        giftPromptText.textContent = '¡UN POCO MÁS! ¡ESTÁ POR EXPLOTAR!';
+        giftOverlay.classList.add('is-intense');
+      } else if (progress >= 55) {
+        giftPromptText.textContent = '¡Más rápido! Se viene algo épico...';
+      } else if (progress >= 25) {
+        giftPromptText.textContent = '¡Eso! Se está rasgando, sigue así...';
+      } else {
+        giftPromptText.textContent = '¡Frota o toca rápido para romper el regalo!';
       }
     }
   }
@@ -472,9 +477,14 @@
     if (giftOpened || !giftOverlay) return;
     giftOpened = true;
     updateTearVisuals(100);
+    giftOverlay.classList.remove('is-intense');
+
+    if (navigator.vibrate) {
+      navigator.vibrate([45, 30, 90]);
+    }
 
     const rect = giftOverlay.getBoundingClientRect();
-    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ['❤️', '💖', '✨', '🎉', '💕', '🌟']);
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, ['❤️', '💖', '✨', '🎉', '💕', '🌟']);
 
     giftOverlay.classList.add('is-unwrapped');
 
@@ -503,19 +513,50 @@
     let lastX = 0;
     let lastY = 0;
     let lastBurstAt = 0;
+    let lastActionAt = performance.now();
+
+    function minCheckpoint(progress) {
+      if (progress >= 80) return 80;
+      if (progress >= 55) return 55;
+      if (progress >= 25) return 25;
+      return 0;
+    }
+
+    // Si deja de frotar/tocar un segundo, el papel ofrece un poco de resistencia
+    const resistanceTimer = setInterval(() => {
+      if (giftOpened) {
+        clearInterval(resistanceTimer);
+        return;
+      }
+      if (performance.now() - lastActionAt > 650 && tearProgress > 0) {
+        const floor = minCheckpoint(tearProgress);
+        if (tearProgress > floor) {
+          tearProgress = Math.max(floor, tearProgress - 0.8);
+          if (tearProgress < 82) {
+            giftOverlay.classList.remove('is-intense');
+          }
+          updateTearVisuals(tearProgress);
+        }
+      }
+    }, 120);
 
     function addTear(amount, x, y) {
       if (giftOpened) return;
       primeAudioSilently();
+      lastActionAt = performance.now();
       tearProgress = Math.min(100, tearProgress + amount);
       giftOverlay.classList.add('is-ripping');
       giftOverlay.classList.remove('is-shaking');
       void giftOverlay.offsetWidth;
       giftOverlay.classList.add('is-shaking');
 
+      if (navigator.vibrate && performance.now() - lastBurstAt > 120) {
+        navigator.vibrate(10);
+      }
+
       const now = performance.now();
       if (now - lastBurstAt > 90) {
-        spawnParticles(x, y, 4);
+        spawnParticles(x, y, tearProgress > 70 ? 6 : 3);
         lastBurstAt = now;
       }
 
@@ -529,7 +570,7 @@
       isPressing = true;
       lastX = e.clientX;
       lastY = e.clientY;
-      addTear(15, e.clientX, e.clientY);
+      addTear(5, e.clientX, e.clientY);
     });
 
     giftOverlay.addEventListener('pointermove', (e) => {
@@ -539,7 +580,7 @@
       if (dist >= 16) {
         lastX = e.clientX;
         lastY = e.clientY;
-        addTear(Math.min(10, dist * 0.16), e.clientX, e.clientY);
+        addTear(Math.min(3.5, dist * 0.052), e.clientX, e.clientY);
       }
     });
 
@@ -552,7 +593,7 @@
     giftOverlay.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        addTear(25, 0, 0);
+        addTear(8, 0, 0);
       }
     });
   }

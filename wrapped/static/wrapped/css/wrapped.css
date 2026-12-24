@@ -250,15 +250,46 @@ body {
 }
 
 .gift-overlay.is-shaking .gift-paper-wrap {
-  animation: giftShake 0.22s ease;
+  animation: giftShake 0.18s ease;
+}
+
+.gift-overlay.is-intense .gift-paper-wrap {
+  animation: giftShakeHard 0.14s ease infinite;
 }
 
 @keyframes giftShake {
   0% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(-4px, 2px) rotate(-0.8deg); }
-  50% { transform: translate(4px, -2px) rotate(0.8deg); }
-  75% { transform: translate(-3px, -1px) rotate(-0.4deg); }
+  25% { transform: translate(-5px, 2px) rotate(-1deg); }
+  50% { transform: translate(5px, -2px) rotate(1deg); }
+  75% { transform: translate(-3px, -1px) rotate(-0.5deg); }
   100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes giftShakeHard {
+  0% { transform: translate(0, 0) scale(1.01); }
+  25% { transform: translate(-7px, 4px) rotate(-1.6deg) scale(1.02); }
+  50% { transform: translate(7px, -4px) rotate(1.6deg) scale(1.01); }
+  75% { transform: translate(-5px, -3px) rotate(-1.1deg) scale(1.02); }
+  100% { transform: translate(0, 0) scale(1.01); }
+}
+
+.gift-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #c8ff32 45%, transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.gift-overlay.is-unwrapped .gift-flash {
+  animation: giftFlashBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes giftFlashBurst {
+  0% { opacity: 0.95; transform: scale(0.4); }
+  40% { opacity: 0.85; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(1.8); }
 }
 
 .gift-half {
