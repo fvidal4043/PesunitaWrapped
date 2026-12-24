@@ -108,6 +108,21 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'Fabián')
         self.assertContains(response, 'Dannylux')
 
+    def test_mosaic_slide_renders_dishes_and_song(self):
+        mosaic = Slide.objects.create(
+            order=5,
+            slide_type=Slide.TYPE_MOSAIC,
+            theme=Slide.THEME_WRAP_ICE,
+            subtitle='Este año me demostraste cuánto te apasiona cocinar, compartimos platitos juntos y pude probar el talento que tiene mi bb titktita para la cocina',
+            static_audio='audio/20191009 I Like Her.mp3',
+        )
+        SlideItem.objects.create(slide=mosaic, order=1, label='Platito 1', static_image='images/slide5_1.jpeg')
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'slide5_1.jpeg')
+        self.assertContains(response, 'mosaic-grid')
+        self.assertContains(response, 'I%20Like%20Her.mp3')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

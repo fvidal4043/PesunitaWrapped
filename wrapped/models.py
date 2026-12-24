@@ -66,6 +66,7 @@ class Slide(models.Model):
     TYPE_GALLERY = 'gallery'
     TYPE_CAROUSEL = 'carousel'
     TYPE_SOULMATE = 'soulmate'
+    TYPE_MOSAIC = 'mosaic'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -79,6 +80,7 @@ class Slide(models.Model):
         (TYPE_GALLERY, 'Galería de fotos animada'),
         (TYPE_CAROUSEL, 'Carrusel giratorio de fotos'),
         (TYPE_SOULMATE, 'Tu Alma Gemela (Match)'),
+        (TYPE_MOSAIC, 'Mosaico de fotos interactivo'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'wrapped/css/wrapped.css' %}?v=20">
 </head>
 <body class="wrapped-body">
   <div class="phone-shell" id="wrappedApp">
@@ -342,6 +342,41 @@
                 </div>
               </div>
 
+            {% elif slide.slide_type == 'mosaic' %}
+              {% if slide.title %}
+                <h2 class="slide-title anim-item">{{ slide.title }}</h2>
+              {% endif %}
+              {% if slide.subtitle %}
+                <p class="mosaic-message anim-item">{{ slide.subtitle }}</p>
+              {% endif %}
+
+              <div class="mosaic-wrap anim-item">
+                <div class="mosaic-grid">
+                  {% for item in entry.items %}
+                    <button
+                      type="button"
+                      class="mosaic-tile"
+                      data-mosaic-index="{{ forloop.counter0 }}"
+                      style="--tile-delay: {{ forloop.counter0 }};"
+                      aria-label="Ver {{ item.label|default:'platito' }}"
+                    >
+                      {% if item.get_image_url %}
+                        <img src="{{ item.get_image_url }}" alt="{{ item.label|default:'Platito' }}" loading="eager">
+                      {% endif %}
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <div class="mosaic-lightbox" aria-hidden="true">
+                  <button type="button" class="mosaic-lb-close" aria-label="Cerrar foto">✕</button>
+                  <img class="mosaic-lb-img" src="" alt="Platito ampliado">
+                  <div class="mosaic-lb-nav">
+                    <button type="button" class="mosaic-lb-prev" aria-label="Anterior">←</button>
+                    <button type="button" class="mosaic-lb-next" aria-label="Siguiente">→</button>
+                  </div>
+                </div>
+              </div>
+
             {% elif slide.slide_type == 'video' %}
               <h2 class="slide-title anim-item">{{ slide.title }}</h2>
               <div class="video-card anim-item">
@@ -423,6 +458,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="{% static 'wrapped/js/wrapped.js' %}?v=19"></script>
+  <script src="{% static 'wrapped/js/wrapped.js' %}?v=20"></script>
 </body>
 </html>

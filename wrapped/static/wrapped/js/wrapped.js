@@ -568,8 +568,120 @@
     syncGalleryAutoplay(activeSlide);
     syncOrbitCarousels(activeSlide);
     syncSoulmateSequence(activeSlide);
+    syncMosaicSpotlights(activeSlide);
     updateMusicButton();
   }
+
+  // Mosaico 3x3 interactivo (Slide 5)
+  const mosaicTimers = new WeakMap();
+  const mosaicSpotlightIdx = new WeakMap();
+
+  function stopMosaicTimer(wrap) {
+    const existing = mosaicTimers.get(wrap);
+    if (existing) {
+      clearInterval(existing);
+      mosaicTimers.delete(wrap);
+    }
+  }
+
+  function highlightMosaicTile(wrap, idx) {
+    const tiles = Array.from(wrap.querySelectorAll('.mosaic-tile'));
+    if (!tiles.length) return;
+    const safeIdx = ((idx % tiles.length) + tiles.length) % tiles.length;
+    mosaicSpotlightIdx.set(wrap, safeIdx);
+    tiles.forEach((tile, i) => {
+      tile.classList.toggle('is-spotlight', i === safeIdx);
+    });
+  }
+
+  function syncMosaicSpotlights(activeSlide) {
+    slides.forEach((slide) => {
+      const wrap = slide.querySelector('.mosaic-wrap');
+      if (!wrap) return;
+      stopMosaicTimer(wrap);
+
+      const lightbox = wrap.querySelector('.mosaic-lightbox');
+      if (lightbox) {
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+
+      if (slide === activeSlide) {
+        highlightMosaicTile(wrap, 0);
+        const timerId = setInterval(() => {
+          if (lightbox && lightbox.classList.contains('is-open')) return;
+          const cur = mosaicSpotlightIdx.get(wrap) || 0;
+          highlightMosaicTile(wrap, cur + 1);
+        }, 1600);
+        mosaicTimers.set(wrap, timerId);
+      } else {
+        wrap.querySelectorAll('.mosaic-tile').forEach((t) => t.classList.remove('is-spotlight'));
+      }
+    });
+  }
+
+  document.querySelectorAll('.mosaic-wrap').forEach((wrap) => {
+    const tiles = Array.from(wrap.querySelectorAll('.mosaic-tile'));
+    const lightbox = wrap.querySelector('.mosaic-lightbox');
+    const lbImg = wrap.querySelector('.mosaic-lb-img');
+    const closeBtn = wrap.querySelector('.mosaic-lb-close');
+    const prevLbBtn = wrap.querySelector('.mosaic-lb-prev');
+    const nextLbBtn = wrap.querySelector('.mosaic-lb-next');
+    let lbIndex = 0;
+
+    function openMosaicPhoto(idx) {
+      if (!tiles.length || !lightbox || !lbImg) return;
+      lbIndex = ((idx % tiles.length) + tiles.length) % tiles.length;
+      const img = tiles[lbIndex].querySelector('img');
+      if (img) {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+      }
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeMosaicPhoto() {
+      if (!lightbox) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    tiles.forEach((tile) => {
+      tile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(tile.dataset.mosaicIndex);
+        if (!Number.isNaN(idx)) openMosaicPhoto(idx);
+      });
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeMosaicPhoto();
+      });
+    }
+    if (prevLbBtn) {
+      prevLbBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMosaicPhoto(lbIndex - 1);
+      });
+    }
+    if (nextLbBtn) {
+      nextLbBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMosaicPhoto(lbIndex + 1);
+      });
+    }
+    if (lightbox) {
+      lightbox.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target === lightbox || e.target === lbImg) {
+          closeMosaicPhoto();
+        }
+      });
+    }
+  });
 
   // Secuencia animada en 2 paneles horizontales "Tu Alma Gemela" (Slide 4)
   const soulmateTimers = new WeakMap();

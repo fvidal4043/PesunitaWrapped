@@ -106,4 +106,33 @@ class Command(BaseCommand):
             SlideItem(slide=slide4, order=6, emoji='', label='Olor a pesuñita', display_value='100% | 100%'),
         ])
 
+        slide5, _ = Slide.objects.update_or_create(
+            order=5,
+            defaults={
+                'slide_type': Slide.TYPE_MOSAIC,
+                'theme': Slide.THEME_WRAP_ICE,
+                'kicker': '',
+                'title': '',
+                'subtitle': (
+                    'Este año me demostraste cuánto te apasiona cocinar, '
+                    'compartimos platitos juntos y pude probar el talento '
+                    'que tiene mi bb titktita para la cocina'
+                ),
+                'static_image': '',
+                'static_audio': 'audio/20191009 I Like Her.mp3',
+                'audio_start_seconds': 0,
+                'is_published': True,
+            },
+        )
+        slide5.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(
+                slide=slide5,
+                order=idx,
+                label=f'Platito {idx}',
+                static_image=f'images/slide5_{idx}.jpeg',
+            )
+            for idx in range(1, 10)
+        ])
+
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))
