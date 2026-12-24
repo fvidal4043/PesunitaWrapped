@@ -41,7 +41,7 @@ class WrappedViewsTests(TestCase):
         self.assertNotContains(response, 'EDICIÓN ESPECIAL')
         self.assertContains(response, 'id="wrappedAudio"')
         self.assertContains(response, 'id="giftOverlay"')
-        self.assertContains(response, 'Para Monita<br>De Tu Novio')
+        self.assertContains(response, 'Para: Monita<br>De: Tu novio')
         self.assertNotContains(response, 'gift-tag-title')
         self.assertNotContains(response, 'giftProgressFill')
 
@@ -83,7 +83,7 @@ class WrappedViewsTests(TestCase):
             slide_type=Slide.TYPE_SOULMATE,
             theme=Slide.THEME_WRAP_SOULMATE,
             kicker='',
-            title='100% de coincidencia',
+            title='100% de coincidencia de pesuñito',
             subtitle='',
             static_audio='audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
         )
@@ -92,12 +92,14 @@ class WrappedViewsTests(TestCase):
         SlideItem.objects.create(slide=soulmate, order=3, label='Nombre', display_value='Génesis | Fabián')
         SlideItem.objects.create(slide=soulmate, order=4, label='Signo', display_value='Tauro ♉ | Libra ♎')
         SlideItem.objects.create(slide=soulmate, order=5, label='Edad', display_value='19 años | 20 años')
+        SlideItem.objects.create(slide=soulmate, order=6, label='Olor a pesuñita', display_value='25% | 100%')
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide4_alma1.jpeg')
         self.assertContains(response, 'slide4_alma2.jpeg')
         self.assertContains(response, 'Encontré mi alma gemela')
-        self.assertContains(response, '100% de coincidencia')
+        self.assertContains(response, '100% de coincidencia de pesuñito')
+        self.assertContains(response, 'Olor a pesuñita')
         self.assertNotContains(response, 'compare-header')
         self.assertNotContains(response, 'TU ALMA GEMELA')
         self.assertContains(response, 'Génesis')

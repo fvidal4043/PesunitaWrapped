@@ -88,7 +88,7 @@ class Command(BaseCommand):
                 'slide_type': Slide.TYPE_SOULMATE,
                 'theme': Slide.THEME_WRAP_SOULMATE,
                 'kicker': '',
-                'title': '100% de coincidencia',
+                'title': '100% de coincidencia de pesuñito',
                 'subtitle': '',
                 'static_image': '',
                 'static_audio': 'audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
@@ -102,6 +102,7 @@ class Command(BaseCommand):
             SlideItem(slide=slide4, order=3, emoji='', label='Nombre', display_value='Génesis | Fabián'),
             SlideItem(slide=slide4, order=4, emoji='', label='Signo', display_value='Tauro ♉ | Libra ♎'),
             SlideItem(slide=slide4, order=5, emoji='', label='Edad', display_value='19 años | 20 años'),
+            SlideItem(slide=slide4, order=6, emoji='', label='Olor a pesuñita', display_value='25% | 100%'),
         ])
 
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))
