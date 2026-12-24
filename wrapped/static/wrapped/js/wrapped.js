@@ -25,17 +25,37 @@
   const defaultTrackUrl = audioEl ? (audioEl.dataset.defaultSrc || '') : '';
   const chartInstances = new Map();
 
-  // Motor Web Audio API para sonidos de rasgado creciente y explosión mágica
+  // Motor Web Audio API optimizado para teléfono (con compresor anti-distorsión)
   let sfxCtx = null;
+  let sfxMaster = null;
   let sfxNoiseBuffer = null;
-  let lastSfxTick = 0;
+  let riserOsc = null;
+  let riserSubOsc = null;
+  let riserNoise = null;
+  let riserFilter = null;
+  let riserGain = null;
+  let riserNoiseGain = null;
+  let riserIdleTimer = null;
+  let lastTapSfxAt = 0;
 
   function ensureSfxContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!sfxCtx) {
       sfxCtx = new AudioCtx();
-      const length = Math.floor(sfxCtx.sampleRate * 0.8);
+      const compressor = sfxCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-14, sfxCtx.currentTime);
+      compressor.knee.setValueAtTime(18, sfxCtx.currentTime);
+      compressor.ratio.setValueAtTime(6, sfxCtx.currentTime);
+      compressor.attack.setValueAtTime(0.005, sfxCtx.currentTime);
+      compressor.release.setValueAtTime(0.15, sfxCtx.currentTime);
+
+      sfxMaster = sfxCtx.createGain();
+      sfxMaster.gain.setValueAtTime(0.9, sfxCtx.currentTime);
+      sfxMaster.connect(compressor);
+      compressor.connect(sfxCtx.destination);
+
+      const length = Math.floor(sfxCtx.sampleRate * 1.0);
       sfxNoiseBuffer = sfxCtx.createBuffer(1, length, sfxCtx.sampleRate);
       const data = sfxNoiseBuffer.getChannelData(0);
       for (let i = 0; i < length; i += 1) {
@@ -48,115 +68,181 @@
     return sfxCtx;
   }
 
-  function playTearSound(progress) {
-    if (!musicEnabled) return;
-    const nowMs = performance.now();
-    if (nowMs - lastSfxTick < 65) return;
-    lastSfxTick = nowMs;
-
+  function ensureContinuousRiser() {
     const ctx = ensureSfxContext();
-    if (!ctx || !sfxNoiseBuffer) return;
+    if (!ctx || !sfxMaster || !sfxNoiseBuffer) return null;
+    if (riserOsc) return ctx;
+
+    const t = ctx.currentTime;
+
+    // Oscilador principal + sub-armónico cálido para la tensión creciente
+    riserOsc = ctx.createOscillator();
+    riserOsc.type = 'triangle';
+    riserOsc.frequency.setValueAtTime(140, t);
+
+    riserSubOsc = ctx.createOscillator();
+    riserSubOsc.type = 'sine';
+    riserSubOsc.frequency.setValueAtTime(70, t);
+
+    riserFilter = ctx.createBiquadFilter();
+    riserFilter.type = 'lowpass';
+    riserFilter.frequency.setValueAtTime(520, t);
+    riserFilter.Q.setValueAtTime(2.2, t);
+
+    riserGain = ctx.createGain();
+    riserGain.gain.setValueAtTime(0.0001, t);
+
+    riserOsc.connect(riserFilter);
+    riserSubOsc.connect(riserFilter);
+    riserFilter.connect(riserGain);
+    riserGain.connect(sfxMaster);
+
+    riserOsc.start(t);
+    riserSubOsc.start(t);
+
+    // Ruido continuo suavizado de papel rasgándose
+    riserNoise = ctx.createBufferSource();
+    riserNoise.buffer = sfxNoiseBuffer;
+    riserNoise.loop = true;
+
+    const noiseBand = ctx.createBiquadFilter();
+    noiseBand.type = 'bandpass';
+    noiseBand.frequency.setValueAtTime(1500, t);
+    noiseBand.Q.setValueAtTime(1.4, t);
+
+    riserNoiseGain = ctx.createGain();
+    riserNoiseGain.gain.setValueAtTime(0.0001, t);
+
+    riserNoise.connect(noiseBand);
+    noiseBand.connect(riserNoiseGain);
+    riserNoiseGain.connect(sfxMaster);
+    riserNoise.start(t);
+
+    return ctx;
+  }
+
+  function stopContinuousRiser() {
+    if (riserIdleTimer) {
+      clearTimeout(riserIdleTimer);
+      riserIdleTimer = null;
+    }
+    if (!sfxCtx) return;
+    const t = sfxCtx.currentTime;
+    try {
+      if (riserGain) riserGain.gain.setTargetAtTime(0.0001, t, 0.04);
+      if (riserNoiseGain) riserNoiseGain.gain.setTargetAtTime(0.0001, t, 0.04);
+      if (riserOsc) { riserOsc.stop(t + 0.12); riserOsc = null; }
+      if (riserSubOsc) { riserSubOsc.stop(t + 0.12); riserSubOsc = null; }
+      if (riserNoise) { riserNoise.stop(t + 0.12); riserNoise = null; }
+    } catch {
+      riserOsc = null;
+      riserSubOsc = null;
+      riserNoise = null;
+    }
+  }
+
+  function updateTearSound(progress, isTap = false) {
+    if (!musicEnabled) return;
+    const ctx = ensureContinuousRiser();
+    if (!ctx || !riserOsc || !riserGain) return;
 
     const t = ctx.currentTime;
     const ratio = Math.max(0, Math.min(1, progress / 100));
+    const targetFreq = 135 * Math.pow(4.6, ratio);
 
-    // 1) Crujido corto de papel rasgándose
-    const noise = ctx.createBufferSource();
-    noise.buffer = sfxNoiseBuffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1100 + ratio * 1900, t);
-    filter.Q.setValueAtTime(1.8, t);
+    riserOsc.frequency.setTargetAtTime(targetFreq, t, 0.06);
+    riserSubOsc.frequency.setTargetAtTime(targetFreq * 0.5, t, 0.06);
+    riserFilter.frequency.setTargetAtTime(550 + ratio * 3200, t, 0.06);
+    riserGain.gain.setTargetAtTime(0.055 + ratio * 0.13, t, 0.04);
+    riserNoiseGain.gain.setTargetAtTime(0.045 + ratio * 0.085, t, 0.035);
 
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.08 + ratio * 0.1, t);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+    if (riserIdleTimer) clearTimeout(riserIdleTimer);
+    riserIdleTimer = setTimeout(() => {
+      if (!sfxCtx || !riserGain || giftOpened) return;
+      const nowT = sfxCtx.currentTime;
+      riserGain.gain.setTargetAtTime(0.0001, nowT, 0.08);
+      riserNoiseGain.gain.setTargetAtTime(0.0001, nowT, 0.06);
+    }, 150);
 
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
-    noise.start(t);
-    noise.stop(t + 0.08);
-
-    // 2) Tono ascendente de tensión creciente
-    const osc = ctx.createOscillator();
-    osc.type = ratio > 0.65 ? 'sawtooth' : 'triangle';
-    const baseFreq = 220 * Math.pow(3.4, ratio);
-    osc.frequency.setValueAtTime(baseFreq, t);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.12, t + 0.11);
-
-    const oscFilter = ctx.createBiquadFilter();
-    oscFilter.type = 'lowpass';
-    oscFilter.frequency.setValueAtTime(1200 + ratio * 2800, t);
-
-    const oscGain = ctx.createGain();
-    oscGain.gain.setValueAtTime(0.035 + ratio * 0.065, t);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-
-    osc.connect(oscFilter);
-    oscFilter.connect(oscGain);
-    oscGain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.14);
+    // Chispazo breve de rasgado solo en toques discretos (limitado para no saturar el móvil)
+    const nowMs = performance.now();
+    if (isTap && nowMs - lastTapSfxAt > 110 && sfxNoiseBuffer && sfxMaster) {
+      lastTapSfxAt = nowMs;
+      const snap = ctx.createBufferSource();
+      snap.buffer = sfxNoiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(1400 + ratio * 1800, t);
+      hp.Q.setValueAtTime(2.0, t);
+      const snapGain = ctx.createGain();
+      snapGain.gain.setValueAtTime(0.11, t);
+      snapGain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+      snap.connect(hp);
+      hp.connect(snapGain);
+      snapGain.connect(sfxMaster);
+      snap.start(t);
+      snap.stop(t + 0.07);
+    }
   }
 
   function playGiftBurstSound() {
+    stopContinuousRiser();
     if (!musicEnabled) return;
     const ctx = ensureSfxContext();
-    if (!ctx || !sfxNoiseBuffer) return;
+    if (!ctx || !sfxNoiseBuffer || !sfxMaster) return;
 
     const t = ctx.currentTime;
 
-    // 1) Impacto / explosión cálida
+    // 1) Impacto profundo de explosión
     const boomOsc = ctx.createOscillator();
     boomOsc.type = 'sine';
-    boomOsc.frequency.setValueAtTime(160, t);
-    boomOsc.frequency.exponentialRampToValueAtTime(38, t + 0.48);
+    boomOsc.frequency.setValueAtTime(175, t);
+    boomOsc.frequency.exponentialRampToValueAtTime(34, t + 0.6);
 
     const boomGain = ctx.createGain();
-    boomGain.gain.setValueAtTime(0.45, t);
-    boomGain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+    boomGain.gain.setValueAtTime(0.55, t);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
 
     boomOsc.connect(boomGain);
-    boomGain.connect(ctx.destination);
+    boomGain.connect(sfxMaster);
     boomOsc.start(t);
-    boomOsc.stop(t + 0.54);
+    boomOsc.stop(t + 0.68);
 
-    // 2) Ráfaga de confeti / estallido de aire
+    // 2) Ráfaga amplia de papel y confeti rompiéndose
     const burstNoise = ctx.createBufferSource();
     burstNoise.buffer = sfxNoiseBuffer;
     const burstFilter = ctx.createBiquadFilter();
     burstFilter.type = 'lowpass';
-    burstFilter.frequency.setValueAtTime(2400, t);
-    burstFilter.frequency.exponentialRampToValueAtTime(220, t + 0.55);
+    burstFilter.frequency.setValueAtTime(2900, t);
+    burstFilter.frequency.exponentialRampToValueAtTime(200, t + 0.72);
 
     const burstGain = ctx.createGain();
-    burstGain.gain.setValueAtTime(0.32, t);
-    burstGain.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+    burstGain.gain.setValueAtTime(0.36, t);
+    burstGain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
 
     burstNoise.connect(burstFilter);
     burstFilter.connect(burstGain);
-    burstGain.connect(ctx.destination);
+    burstGain.connect(sfxMaster);
     burstNoise.start(t);
-    burstNoise.stop(t + 0.58);
+    burstNoise.stop(t + 0.78);
 
-    // 3) Destello musical ascendente mágico
-    const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+    // 3) Acorde brillante mágico que acompaña la luz deslumbrante
+    const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98, 2093.0];
     chimeNotes.forEach((freq, idx) => {
-      const startAt = t + idx * 0.055;
+      const startAt = t + idx * 0.065;
       const chime = ctx.createOscillator();
       chime.type = 'sine';
       chime.frequency.setValueAtTime(freq, startAt);
 
       const chimeGain = ctx.createGain();
       chimeGain.gain.setValueAtTime(0.001, startAt);
-      chimeGain.gain.linearRampToValueAtTime(0.11, startAt + 0.02);
-      chimeGain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.95);
+      chimeGain.gain.linearRampToValueAtTime(0.11, startAt + 0.025);
+      chimeGain.gain.exponentialRampToValueAtTime(0.0008, startAt + 1.25);
 
       chime.connect(chimeGain);
-      chimeGain.connect(ctx.destination);
+      chimeGain.connect(sfxMaster);
       chime.start(startAt);
-      chime.stop(startAt + 0.98);
+      chime.stop(startAt + 1.28);
     });
   }
 
@@ -200,8 +286,8 @@
     }
 
     audioEl.muted = false;
-    audioEl.volume = 0.5;
-    if (restartFromZero) {
+    audioEl.volume = restartFromZero ? 0.12 : 0.5;
+    if (restartFromZero && audioEl.readyState >= 1) {
       try {
         audioEl.currentTime = 0;
       } catch {
@@ -214,6 +300,14 @@
         .then(() => {
           audioActuallyPlaying = true;
           updateMusicButton();
+          if (restartFromZero) {
+            let vol = 0.12;
+            const fadeId = setInterval(() => {
+              vol = Math.min(0.55, vol + 0.06);
+              audioEl.volume = vol;
+              if (vol >= 0.55) clearInterval(fadeId);
+            }, 90);
+          }
         })
         .catch(() => {
           audioActuallyPlaying = false;
@@ -591,13 +685,15 @@
     }
 
     if (giftPromptText) {
-      if (progress >= 82) {
-        giftPromptText.textContent = '¡UN POCO MÁS! ¡ESTÁ POR EXPLOTAR!';
+      if (progress >= 88) {
+        giftPromptText.textContent = '¡UN ÚLTIMO IMPULSO! ¡VA A EXPLOTAR!';
         giftOverlay.classList.add('is-intense');
-      } else if (progress >= 55) {
-        giftPromptText.textContent = '¡Más rápido! Se viene algo épico...';
-      } else if (progress >= 25) {
-        giftPromptText.textContent = '¡Eso! Se está rasgando, sigue así...';
+      } else if (progress >= 70) {
+        giftPromptText.textContent = '¡NO PARES! ¡Se está abriendo por completo!';
+      } else if (progress >= 45) {
+        giftPromptText.textContent = '¡Más rápido! Ya se ve la luz adentro...';
+      } else if (progress >= 20) {
+        giftPromptText.textContent = '¡Eso! El papel empieza a ceder...';
       } else {
         giftPromptText.textContent = '¡Frota o toca rápido para romper el regalo!';
       }
@@ -612,21 +708,21 @@
     playGiftBurstSound();
 
     if (navigator.vibrate) {
-      navigator.vibrate([45, 30, 90]);
+      navigator.vibrate([55, 30, 100]);
     }
 
     const rect = giftOverlay.getBoundingClientRect();
-    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, ['❤️', '💖', '✨', '🎉', '💕', '🌟']);
+    spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 28, ['❤️', '💖', '✨', '🎉', '💕', '🌟']);
 
     giftOverlay.classList.add('is-unwrapped');
 
-    // Arranca la música desde el principio justo al romperse el regalo
+    // Arranca la música con entrada suave junto a la explosión
     const firstSlide = slides[0];
     if (musicEnabled) {
       playAudioNow(resolveTargetAudioUrl(firstSlide), true);
     }
 
-    // Mantiene la luz deslumbrante un momento y luego revela el primer slide
+    // Mantiene la luz deslumbrante más tiempo y luego revela el primer slide
     setTimeout(() => {
       if (firstSlide) {
         firstSlide.classList.remove('is-gift-locked');
@@ -634,11 +730,11 @@
         void firstSlide.offsetWidth;
         firstSlide.classList.add('slide--active');
       }
-    }, 850);
+    }, 1050);
 
     setTimeout(() => {
       giftOverlay.style.display = 'none';
-    }, 1950);
+    }, 2300);
   }
 
   if (giftOverlay) {
@@ -650,9 +746,10 @@
     let lastActionAt = performance.now();
 
     function minCheckpoint(progress) {
-      if (progress >= 80) return 80;
-      if (progress >= 55) return 55;
-      if (progress >= 25) return 25;
+      if (progress >= 88) return 88;
+      if (progress >= 70) return 70;
+      if (progress >= 45) return 45;
+      if (progress >= 20) return 20;
       return 0;
     }
 
@@ -665,8 +762,8 @@
       if (performance.now() - lastActionAt > 650 && tearProgress > 0) {
         const floor = minCheckpoint(tearProgress);
         if (tearProgress > floor) {
-          tearProgress = Math.max(floor, tearProgress - 0.8);
-          if (tearProgress < 82) {
+          tearProgress = Math.max(floor, tearProgress - 0.7);
+          if (tearProgress < 88) {
             giftOverlay.classList.remove('is-intense');
           }
           updateTearVisuals(tearProgress);
@@ -674,14 +771,14 @@
       }
     }, 120);
 
-    function addTear(amount, x, y) {
+    function addTear(amount, x, y, isTap = false) {
       if (giftOpened) return;
       ensureSfxContext();
       primeAudioSilently();
       lastActionAt = performance.now();
       tearProgress = Math.min(100, tearProgress + amount);
       if (tearProgress < 100) {
-        playTearSound(tearProgress);
+        updateTearSound(tearProgress, isTap);
       }
       giftOverlay.classList.add('is-ripping');
       giftOverlay.classList.remove('is-shaking');
@@ -693,7 +790,7 @@
       }
 
       const now = performance.now();
-      if (now - lastBurstAt > 90) {
+      if (now - lastBurstAt > 95) {
         spawnParticles(x, y, tearProgress > 70 ? 6 : 3);
         lastBurstAt = now;
       }
@@ -708,7 +805,7 @@
       isPressing = true;
       lastX = e.clientX;
       lastY = e.clientY;
-      addTear(5, e.clientX, e.clientY);
+      addTear(3.2, e.clientX, e.clientY, true);
     });
 
     giftOverlay.addEventListener('pointermove', (e) => {
@@ -718,20 +815,23 @@
       if (dist >= 16) {
         lastX = e.clientX;
         lastY = e.clientY;
-        addTear(Math.min(3.5, dist * 0.052), e.clientX, e.clientY);
+        addTear(Math.min(1.9, dist * 0.028), e.clientX, e.clientY, false);
       }
     });
 
-    ['pointerup', 'pointercancel'].forEach((evt) => {
+    ['pointerup', 'pointercancel', 'touchend'].forEach((evt) => {
       giftOverlay.addEventListener(evt, () => {
         isPressing = false;
+        if (giftOpened && musicEnabled && audioEl && (audioEl.paused || audioEl.muted)) {
+          playAudioNow(resolveTargetAudioUrl(slides[0]), false);
+        }
       });
     });
 
     giftOverlay.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        addTear(8, 0, 0);
+        addTear(5, 0, 0, true);
       }
     });
   }

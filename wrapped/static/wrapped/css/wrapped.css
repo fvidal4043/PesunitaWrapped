@@ -283,7 +283,7 @@ body {
 }
 
 .gift-overlay.is-unwrapped .gift-flash {
-  animation: giftFlashBurst 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: giftFlashBurst 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes giftFlashBurst {
@@ -291,7 +291,7 @@ body {
     opacity: 0;
     transform: scale(0.35);
   }
-  18% {
+  16% {
     opacity: 1;
     transform: scale(1.15);
   }
@@ -301,7 +301,7 @@ body {
   }
   100% {
     opacity: 0;
-    transform: scale(1.4);
+    transform: scale(1.42);
   }
 }
 
