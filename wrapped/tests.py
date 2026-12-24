@@ -188,6 +188,20 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'cinema-loading')
         self.assertContains(response, 'Fruto')
 
+    def test_scratch_letter_slide_renders_canvas_and_message(self):
+        Slide.objects.create(
+            order=9,
+            slide_type=Slide.TYPE_SCRATCH_LETTER,
+            theme=Slide.THEME_WRAP_LETTER,
+            title='Una última sorpresa',
+            subtitle='Rasca con tu dedo para descubrir el mensaje',
+            body_text='Texto temporal de prueba para rasca y gana.',
+        )
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'scratch-canvas')
+        self.assertContains(response, 'Texto temporal de prueba para rasca y gana.')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

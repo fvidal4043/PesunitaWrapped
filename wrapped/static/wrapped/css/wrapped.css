@@ -677,6 +677,22 @@ body {
     radial-gradient(circle at 80% 75%, rgba(200, 255, 50, 0.22) 0%, transparent 45%);
 }
 
+.theme-wrapped_letter {
+  background: linear-gradient(165deg, #160d1e 0%, #2b1228 52%, #110a16 100%);
+  color: #fffaf5;
+}
+
+.theme-wrapped_letter .aurora-swirl {
+  opacity: 0.62;
+  background:
+    radial-gradient(circle at 24% 25%, rgba(251, 113, 133, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 78% 76%, rgba(253, 224, 71, 0.26) 0%, transparent 48%);
+}
+
+.theme-wrapped_letter .sparkle-star {
+  color: #fde047;
+}
+
 .theme-wrapped_soulmate {
   background: #101014;
   color: #ffffff;
@@ -2604,6 +2620,133 @@ body {
   background: #f59e0b;
   border-color: #f59e0b;
   color: #141414;
+}
+
+/* Slide 9: Carta Rasca y Gana */
+.scratch-header {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.scratch-title {
+  margin: 0 0 4px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: clamp(1.42rem, 6vw, 1.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.scratch-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #fde68a;
+}
+
+.scratch-card {
+  position: relative;
+  width: min(330px, 86vw);
+  height: min(410px, 53dvh);
+  border-radius: 20px;
+  background: rgba(255, 250, 245, 0.1);
+  border: 1.5px solid rgba(253, 224, 71, 0.38);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+}
+
+.scratch-card.is-revealed {
+  border-color: rgba(253, 224, 71, 0.78);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 28px rgba(253, 224, 71, 0.25);
+  animation: scratchCardGlow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes scratchCardGlow {
+  0% { transform: scale(0.98); }
+  50% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+.scratch-letter-content {
+  width: 100%;
+  height: 100%;
+  padding: 20px 18px;
+  text-align: left;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.scratch-card.is-revealed .scratch-letter-content {
+  overflow-y: auto;
+}
+
+.scratch-letter-text p {
+  margin: 0 0 11px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: rgba(255, 250, 245, 0.95);
+}
+
+.scratch-letter-sign {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: #fde68a;
+  text-align: right;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity 0.65s ease;
+}
+
+.scratch-card.is-revealed .scratch-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+.scratch-particle {
+  position: absolute;
+  font-size: 1.35rem;
+  pointer-events: none;
+  animation: scratchBurstFly 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scratchBurstFly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.28) rotate(var(--srot));
+    opacity: 0;
+  }
+}
+
+.scratch-actions {
+  margin-top: 14px;
+  animation: fadeInAction 0.55s ease forwards;
+}
+
+@keyframes fadeInAction {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Video */

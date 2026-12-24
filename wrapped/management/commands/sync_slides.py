@@ -213,4 +213,27 @@ class Command(BaseCommand):
             ),
         ])
 
+        Slide.objects.update_or_create(
+            order=9,
+            defaults={
+                'slide_type': Slide.TYPE_SCRATCH_LETTER,
+                'theme': Slide.THEME_WRAP_LETTER,
+                'kicker': '',
+                'title': 'Una última sorpresa',
+                'subtitle': 'Rasca con tu dedo para descubrir el mensaje',
+                'body_text': (
+                    'Aquí irá tu carta larga y bonita de Navidad.\n\n'
+                    'Este es un texto temporal de ejemplo para probar cómo se va revelando poco a poco '
+                    'mientras rascas la tarjeta dorada con tu dedo.\n\n'
+                    'Cuando me envíes tu texto definitivo, lo reemplazamos aquí al instante para dejarlo '
+                    'listo para Monita.'
+                ),
+                'static_image': '',
+                'static_audio': '',
+                'audio_start_seconds': 0,
+                'audio_volume': 0.45,
+                'is_published': True,
+            },
+        )
+
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))

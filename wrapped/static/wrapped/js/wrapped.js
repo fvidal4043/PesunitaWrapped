@@ -597,8 +597,231 @@
     syncMosaicSpotlights(activeSlide);
     syncBakeryFans(activeSlide);
     syncCinemaSlides(activeSlide);
+    syncScratchCards(activeSlide);
     updateMusicButton();
   }
+
+  // Carta Rasca y Gana (Slide 9)
+  function playScratchRevealChime() {
+    if (!musicEnabled) return;
+    const ctx = ensureSfxContext();
+    if (!ctx || !sfxMaster) return;
+
+    const t = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((freq, idx) => {
+      const startAt = t + idx * 0.065;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startAt);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, startAt);
+      gain.gain.linearRampToValueAtTime(0.14, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.9);
+
+      osc.connect(gain);
+      gain.connect(sfxMaster);
+      osc.start(startAt);
+      osc.stop(startAt + 0.95);
+    });
+  }
+
+  function paintScratchFoil(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+
+    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+    grad.addColorStop(0, '#f59e0b');
+    grad.addColorStop(0.35, '#fde047');
+    grad.addColorStop(0.7, '#f59e0b');
+    grad.addColorStop(1, '#d97706');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    // Brillo diagonal metálico
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 18;
+    for (let x = -rect.height; x < rect.width + rect.height; x += 52) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + rect.height * 0.6, rect.height);
+      ctx.stroke();
+    }
+
+    // Texto sobre la lámina dorada
+    ctx.fillStyle = 'rgba(120, 53, 15, 0.72)';
+    ctx.font = '700 15px "Space Grotesk", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('✦ RASCA AQUÍ CON TU DEDO ✦', rect.width / 2, rect.height / 2);
+
+    canvas.dataset.painted = '1';
+    return true;
+  }
+
+  function syncScratchCards(activeSlide) {
+    if (!activeSlide || activeSlide.dataset.type !== 'scratch_letter') return;
+    const card = activeSlide.querySelector('.scratch-card');
+    if (!card || card.classList.contains('is-revealed')) return;
+    const canvas = card.querySelector('.scratch-canvas');
+    if (!canvas || canvas.dataset.painted === '1') return;
+    requestAnimationFrame(() => paintScratchFoil(canvas));
+  }
+
+  document.querySelectorAll('.scratch-card').forEach((card) => {
+    const slideEl = card.closest('.slide');
+    const canvas = card.querySelector('.scratch-canvas');
+    const burstLayer = card.querySelector('.js-scratch-burst');
+    const hintEl = slideEl ? slideEl.querySelector('.js-scratch-hint') : null;
+    const actionsEl = slideEl ? slideEl.querySelector('.js-scratch-actions') : null;
+    if (!canvas) return;
+
+    let isScratching = false;
+    let isRevealed = false;
+    let lastX = null;
+    let lastY = null;
+    let lastCheckAt = 0;
+    let lastSparkAt = 0;
+
+    function spawnScratchParticles(x, y, count, symbols = ['✨', '❤️', '⭐', '💖']) {
+      if (!burstLayer) return;
+      for (let i = 0; i < count; i += 1) {
+        const p = document.createElement('span');
+        p.className = 'scratch-particle';
+        p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.setProperty('--sx', `${(Math.random() - 0.5) * 190}px`);
+        p.style.setProperty('--sy', `${(Math.random() - 0.65) * 190}px`);
+        p.style.setProperty('--srot', `${(Math.random() - 0.5) * 160}deg`);
+        burstLayer.appendChild(p);
+        setTimeout(() => p.remove(), 1350);
+      }
+    }
+
+    function revealWholeCard() {
+      if (isRevealed) return;
+      isRevealed = true;
+      isScratching = false;
+      card.classList.add('is-revealed');
+
+      if (hintEl) hintEl.textContent = 'Para ti, con todo mi corazón ✨';
+      if (actionsEl) {
+        actionsEl.hidden = false;
+        actionsEl.style.display = 'block';
+      }
+
+      const rect = card.getBoundingClientRect();
+      spawnScratchParticles(
+        rect.width / 2,
+        rect.height / 2,
+        24,
+        ['✨', '❤️', '⭐', '💖', '🌟', '💕']
+      );
+      if (navigator.vibrate) {
+        navigator.vibrate([35, 25, 65]);
+      }
+      playScratchRevealChime();
+    }
+
+    function checkScratchedRatio() {
+      if (isRevealed) return;
+      const now = performance.now();
+      if (now - lastCheckAt < 140) return;
+      lastCheckAt = now;
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx || !canvas.width || !canvas.height) return;
+
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      let sampled = 0;
+      // Muestreo rápido cada 16 píxeles (stride 64 bytes) para ir fluido en teléfono
+      for (let i = 3; i < pixels.length; i += 64) {
+        sampled += 1;
+        if (pixels[i] < 128) cleared += 1;
+      }
+      if (sampled > 0 && cleared / sampled >= 0.56) {
+        revealWholeCard();
+      }
+    }
+
+    function scratchAt(clientX, clientY) {
+      if (isRevealed) return;
+      if (canvas.dataset.painted !== '1') {
+        paintScratchFoil(canvas);
+      }
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 44;
+
+      ctx.beginPath();
+      if (lastX !== null && lastY !== null) {
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+      } else {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.1, y + 0.1);
+      }
+      ctx.stroke();
+
+      lastX = x;
+      lastY = y;
+
+      const now = performance.now();
+      if (now - lastSparkAt > 120) {
+        spawnScratchParticles(x, y, 2, ['✨', '⭐', '❤️']);
+        lastSparkAt = now;
+      }
+
+      checkScratchedRatio();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (isRevealed) return;
+      e.stopPropagation();
+      ensureSfxContext();
+      isScratching = true;
+      lastX = null;
+      lastY = null;
+      canvas.setPointerCapture(e.pointerId);
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isScratching || isRevealed) return;
+      e.stopPropagation();
+      scratchAt(e.clientX, e.clientY);
+    });
+
+    ['pointerup', 'pointercancel'].forEach((evt) => {
+      canvas.addEventListener(evt, () => {
+        isScratching = false;
+        lastX = null;
+        lastY = null;
+      });
+    });
+
+    canvas.addEventListener('click', (e) => e.stopPropagation());
+  });
 
   // Top 3 Videos en Cinta de Cine (Slide 7)
   const cinemaThumbTimers = new WeakMap();
@@ -1715,7 +1938,7 @@
     }, { passive: true });
 
     viewport.addEventListener('touchend', (e) => {
-      if (e.target.closest('.letter-card, .nachito-character, .nachito-hat-rack')) return;
+      if (e.target.closest('.letter-card, .scratch-letter-content, .scratch-canvas, .nachito-character, .nachito-hat-rack')) return;
       const touchEndY = e.changedTouches[0].clientY;
       const touchEndX = e.changedTouches[0].clientX;
       const deltaY = touchStartY - touchEndY;
@@ -1741,7 +1964,7 @@
   let wheelLock = false;
   if (viewport) {
     viewport.addEventListener('wheel', (e) => {
-      if (e.target.closest('.letter-card')) return;
+      if (e.target.closest('.letter-card, .scratch-letter-content')) return;
       if (wheelLock || Math.abs(e.deltaY) < 25) return;
       wheelLock = true;
       if (e.deltaY > 0) nextSlide();
