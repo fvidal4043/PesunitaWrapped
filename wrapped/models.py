@@ -160,6 +160,11 @@ class Slide(models.Model):
         blank=True,
         help_text='Ej: audio/cancion1.mp3 (si la pusiste en static/audio/)',
     )
+    audio_start_seconds = models.FloatField(
+        'Segundo inicial de la canción',
+        default=0,
+        help_text='Ej: 3 para empezar la canción desde el segundo 3.',
+    )
     body_text = models.TextField(
         'Texto largo / Carta',
         blank=True,

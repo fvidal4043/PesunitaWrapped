@@ -42,7 +42,7 @@ class SlideAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
         }),
         ('Multimedia (para Foto, Video o Música)', {
-            'fields': ('image', 'static_image', 'video', 'audio', 'static_audio'),
+            'fields': ('image', 'static_image', 'video', 'audio', 'static_audio', 'audio_start_seconds'),
         }),
         ('Carta o texto largo', {
             'fields': ('body_text',),

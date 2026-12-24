@@ -69,6 +69,7 @@ class WrappedViewsTests(TestCase):
             theme=Slide.THEME_WRAP_CREAM,
             subtitle='Me regalaste un año hermoso juntitos, lleno de recuerdos, risas, comidas y emociones que no olvidaré nunca',
             static_audio='audio/Daniel, Me Estás Matando - Es Verdad (Video Oficial).mp3',
+            audio_start_seconds=3,
         )
         SlideItem.objects.create(slide=carousel, order=1, label='Recuerdo 1', static_image='images/slide3_1.jpeg')
         response = self.client.get(reverse('wrapped:home'))
@@ -76,6 +77,7 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'slide3_1.jpeg')
         self.assertContains(response, 'orbit-frame')
         self.assertContains(response, 'Daniel')
+        self.assertContains(response, 'data-audio-start="3"')
 
     def test_soulmate_slide_renders_two_photos_and_reveal(self):
         soulmate = Slide.objects.create(
@@ -83,7 +85,7 @@ class WrappedViewsTests(TestCase):
             slide_type=Slide.TYPE_SOULMATE,
             theme=Slide.THEME_WRAP_SOULMATE,
             kicker='',
-            title='100% de coincidencia de pesuñito',
+            title='100% de coincidencia de pesuñita',
             subtitle='',
             static_audio='audio/Dannylux - Nuestra Felicidad [Official Audio Visualizer].mp3',
         )
@@ -92,13 +94,13 @@ class WrappedViewsTests(TestCase):
         SlideItem.objects.create(slide=soulmate, order=3, label='Nombre', display_value='Génesis | Fabián')
         SlideItem.objects.create(slide=soulmate, order=4, label='Signo', display_value='Tauro ♉ | Libra ♎')
         SlideItem.objects.create(slide=soulmate, order=5, label='Edad', display_value='19 años | 20 años')
-        SlideItem.objects.create(slide=soulmate, order=6, label='Olor a pesuñita', display_value='25% | 100%')
+        SlideItem.objects.create(slide=soulmate, order=6, label='Olor a pesuñita', display_value='100% | 100%')
         response = self.client.get(reverse('wrapped:home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide4_alma1.jpeg')
         self.assertContains(response, 'slide4_alma2.jpeg')
         self.assertContains(response, 'Encontré mi alma gemela')
-        self.assertContains(response, '100% de coincidencia de pesuñito')
+        self.assertContains(response, '100% de coincidencia de pesuñita')
         self.assertContains(response, 'Olor a pesuñita')
         self.assertNotContains(response, 'compare-header')
         self.assertNotContains(response, 'TU ALMA GEMELA')

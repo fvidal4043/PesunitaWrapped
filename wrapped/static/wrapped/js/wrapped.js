@@ -276,30 +276,53 @@
     return defaultTrackUrl || currentTrackUrl;
   }
 
-  function playAudioNow(targetUrl, restartFromZero = false) {
+  function resolveTargetAudioStart(slide) {
+    if (!slide) return 0;
+    const raw = parseFloat(slide.dataset.audioStart || '0');
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  }
+
+  let pendingSeekTarget = 0;
+
+  function applyStartTime(seconds) {
+    if (!audioEl || seconds <= 0) return;
+    try {
+      audioEl.currentTime = seconds;
+      pendingSeekTarget = 0;
+    } catch {
+      // Ignora si el navegador aún no permite seek
+    }
+  }
+
+  function playAudioNow(targetUrl, restartFromZero = false, startSeconds = 0) {
     if (!audioEl || !musicEnabled) return;
     const urlToPlay = targetUrl || currentTrackUrl || defaultTrackUrl;
     if (!urlToPlay) return;
 
-    if (currentTrackUrl !== urlToPlay) {
+    const isTrackChange = currentTrackUrl !== urlToPlay;
+    if (isTrackChange) {
       currentTrackUrl = urlToPlay;
+      pendingSeekTarget = startSeconds > 0 ? startSeconds : 0;
       audioEl.src = urlToPlay;
     }
 
     audioEl.muted = false;
     audioEl.volume = restartFromZero ? 0.12 : 0.5;
+
     if (restartFromZero && audioEl.readyState >= 1) {
-      try {
-        audioEl.currentTime = 0;
-      } catch {
-        // Ignora si aún no carga metadata
-      }
+      applyStartTime(startSeconds > 0 ? startSeconds : 0);
+    } else if (isTrackChange && startSeconds > 0 && audioEl.readyState >= 1) {
+      applyStartTime(startSeconds);
     }
+
     const playPromise = audioEl.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
         .then(() => {
           audioActuallyPlaying = true;
+          if (pendingSeekTarget > 0 && audioEl.readyState >= 1) {
+            applyStartTime(pendingSeekTarget);
+          }
           updateMusicButton();
           if (restartFromZero) {
             let vol = 0.12;
@@ -341,6 +364,13 @@
   }
 
   if (audioEl) {
+    ['loadedmetadata', 'canplay', 'playing'].forEach((evtName) => {
+      audioEl.addEventListener(evtName, () => {
+        if (pendingSeekTarget > 0 && audioEl.readyState >= 1) {
+          applyStartTime(pendingSeekTarget);
+        }
+      });
+    });
     audioEl.addEventListener('play', () => {
       if (!audioEl.muted) {
         audioActuallyPlaying = true;
@@ -498,7 +528,7 @@
     }
 
     if (musicEnabled && giftOpened) {
-      playAudioNow(resolveTargetAudioUrl(activeSlide));
+      playAudioNow(resolveTargetAudioUrl(activeSlide), false, resolveTargetAudioStart(activeSlide));
     }
   }
 
@@ -1010,7 +1040,7 @@
     // Arranca la música con entrada suave junto a la explosión
     const firstSlide = slides[0];
     if (musicEnabled) {
-      playAudioNow(resolveTargetAudioUrl(firstSlide), true);
+      playAudioNow(resolveTargetAudioUrl(firstSlide), true, resolveTargetAudioStart(firstSlide));
     }
 
     // Mantiene la luz deslumbrante más tiempo y luego revela el primer slide
