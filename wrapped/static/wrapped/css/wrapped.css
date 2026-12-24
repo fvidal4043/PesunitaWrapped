@@ -1870,7 +1870,7 @@ body {
   font-size: 0.74rem;
   font-weight: 700;
   color: #9a3412;
-  margin-bottom: 4px;
+  margin-bottom: 14px;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
   transition: transform 0.25s ease, color 0.25s ease;
 }
@@ -1878,6 +1878,14 @@ body {
 .nachito-game.is-happy .nachito-mood-pill {
   color: #be123c;
   transform: scale(1.05);
+}
+
+.nachito-mood-pill.is-mega-love {
+  background: #be123c;
+  border-color: #9f1239;
+  color: #ffffff !important;
+  transform: scale(1.12) !important;
+  box-shadow: 0 10px 24px rgba(190, 18, 60, 0.35);
 }
 
 .nachito-character {
@@ -1906,6 +1914,17 @@ body {
   z-index: 0;
 }
 
+.nachito-rig {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation: nachitoIdle 2.8s ease-in-out infinite;
+}
+
+.nachito-game.is-happy .nachito-rig {
+  animation: nachitoHappyBounce 0.48s ease-in-out infinite;
+}
+
 .nachito-img {
   position: absolute;
   inset: 0;
@@ -1914,8 +1933,7 @@ body {
   object-fit: contain;
   pointer-events: none;
   z-index: 2;
-  transition: opacity 0.16s ease, transform 0.22s ease;
-  animation: nachitoIdle 2.8s ease-in-out infinite;
+  transition: opacity 0.16s ease;
 }
 
 .nachito-img--happy {
@@ -1928,7 +1946,6 @@ body {
 
 .nachito-game.is-happy .nachito-img--happy {
   opacity: 1;
-  animation: nachitoHappyBounce 0.48s ease-in-out infinite;
 }
 
 @keyframes nachitoIdle {
@@ -1944,9 +1961,9 @@ body {
 /* Zona donde encajan los gorritos en la cabeza de Nachito */
 .nachito-head-dropzone {
   position: absolute;
-  top: 2%;
-  left: 25%;
-  width: 52%;
+  top: -6%;
+  left: 28%;
+  width: 48%;
   height: 26%;
   border-radius: 50%;
   border: 2.5px dashed rgba(234, 88, 12, 0.75);
@@ -1965,28 +1982,35 @@ body {
 
 .nachito-worn-hat {
   position: absolute;
-  left: 51%;
-  top: 2%;
-  width: 44%;
-  transform: translateX(-50%);
+  left: 56%;
+  top: -5%;
+  width: 34%;
+  --hat-rot: 18deg;
+  transform: translateX(-50%) rotate(var(--hat-rot));
   pointer-events: auto;
   z-index: 5;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.16));
 }
 
 .nachito-worn-hat[data-hat="santa"] {
-  top: 0%;
-  width: 46%;
+  top: -5%;
+  left: 58%;
+  width: 34%;
+  --hat-rot: 22deg;
 }
 
 .nachito-worn-hat[data-hat="beanie"] {
-  top: 4%;
-  width: 44%;
+  top: -4%;
+  left: 44%;
+  width: 34%;
+  --hat-rot: -20deg;
 }
 
 .nachito-worn-hat[data-hat="chef"] {
-  top: -1%;
-  width: 46%;
+  top: -9%;
+  left: 56%;
+  width: 35%;
+  --hat-rot: 15deg;
 }
 
 .nachito-worn-hat.is-just-equipped {
@@ -1994,8 +2018,8 @@ body {
 }
 
 @keyframes hatPopEquip {
-  0% { transform: translateX(-50%) scale(0.4) translateY(-20px); }
-  100% { transform: translateX(-50%) scale(1) translateY(0); }
+  0% { transform: translateX(-50%) rotate(var(--hat-rot)) scale(0.4) translateY(-20px); }
+  100% { transform: translateX(-50%) rotate(var(--hat-rot)) scale(1) translateY(0); }
 }
 
 .nachito-worn-hat svg {
@@ -2025,7 +2049,29 @@ body {
     opacity: 1;
   }
   100% {
-    transform: translate(calc(-50% + var(--hx)), calc(-50% - 75px)) scale(1.18) rotate(var(--hrot));
+    transform: translate(calc(-50% + var(--hx)), calc(-50% + var(--hy, -75px))) scale(1.22) rotate(var(--hrot));
+    opacity: 0;
+  }
+}
+
+.nachito-slide-heart {
+  position: absolute;
+  font-size: 1.5rem;
+  pointer-events: none;
+  z-index: 25;
+  animation: nachitoAllOverHearts 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes nachitoAllOverHearts {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--hx)), calc(-50% + var(--hy))) scale(1.35) rotate(var(--hrot));
     opacity: 0;
   }
 }

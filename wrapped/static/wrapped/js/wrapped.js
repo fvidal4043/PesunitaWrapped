@@ -765,7 +765,9 @@
   }
 
   document.querySelectorAll('.nachito-game').forEach((game) => {
+    const slideEl = game.closest('.slide');
     const character = game.querySelector('.nachito-character');
+    const moodPill = game.querySelector('.nachito-mood-pill');
     const moodText = game.querySelector('.js-nachito-mood');
     const wornHat = game.querySelector('.js-worn-hat');
     const heartsLayer = game.querySelector('.js-nachito-hearts');
@@ -777,6 +779,8 @@
     let lastPetX = 0;
     let lastPetY = 0;
     let lastHeartAt = 0;
+    let petPoints = 0;
+    let megaLoveActive = false;
 
     function spawnNachitoHeart(clientX, clientY) {
       if (!heartsLayer || !character) return;
@@ -794,23 +798,73 @@
       h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
       h.style.left = `${x}px`;
       h.style.top = `${y}px`;
-      h.style.setProperty('--hx', `${(Math.random() - 0.5) * 60}px`);
+      h.style.setProperty('--hx', `${(Math.random() - 0.5) * 65}px`);
+      h.style.setProperty('--hy', `${-60 - Math.random() * 40}px`);
       h.style.setProperty('--hrot', `${(Math.random() - 0.5) * 35}deg`);
       heartsLayer.appendChild(h);
       setTimeout(() => h.remove(), 950);
     }
 
-    function triggerHappy(durationMs = 2400, moodLabel = '¡Nachito está feliz!') {
+    function burstHeartsEverywhere() {
+      const container = slideEl || game;
+      const rect = container.getBoundingClientRect();
+      const symbols = ['❤️', '💖', '💕', '💗', '🥰', '💓'];
+
+      for (let i = 0; i < 30; i += 1) {
+        const h = document.createElement('span');
+        h.className = 'nachito-slide-heart';
+        h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        const startX = rect.width * (0.15 + Math.random() * 0.7);
+        const startY = rect.height * (0.25 + Math.random() * 0.55);
+        h.style.left = `${startX}px`;
+        h.style.top = `${startY}px`;
+        h.style.fontSize = `${1.1 + Math.random() * 0.9}rem`;
+        h.style.animationDelay = `${Math.random() * 0.35}s`;
+        h.style.setProperty('--hx', `${(Math.random() - 0.5) * 240}px`);
+        h.style.setProperty('--hy', `${(Math.random() - 0.65) * 260}px`);
+        h.style.setProperty('--hrot', `${(Math.random() - 0.5) * 90}deg`);
+        container.appendChild(h);
+        setTimeout(() => h.remove(), 2100);
+      }
+    }
+
+    function triggerHappy(durationMs = 2400, moodLabel = '¡Nachito está feliz!', isMega = false) {
       game.classList.add('is-happy');
+      if (moodPill) {
+        moodPill.classList.toggle('is-mega-love', isMega);
+      }
       if (moodText) moodText.textContent = moodLabel;
       if (happyTimer) clearTimeout(happyTimer);
       happyTimer = setTimeout(() => {
+        megaLoveActive = false;
         game.classList.remove('is-happy');
+        if (moodPill) moodPill.classList.remove('is-mega-love');
         if (moodText) {
           const hasHat = Boolean(wornHat && wornHat.dataset.hat);
           moodText.textContent = hasHat ? 'Nachito con su gorrito' : 'Nachito necesita mimos';
         }
       }, durationMs);
+    }
+
+    function registerPet(clientX, clientY) {
+      petPoints += 1;
+      if (petPoints >= 18) {
+        petPoints = 0;
+        megaLoveActive = true;
+        triggerHappy(3600, 'Gracias, Abi!!!!!', true);
+        burstHeartsEverywhere();
+        playNachitoGiggle();
+        setTimeout(() => playNachitoGiggle(), 240);
+        return;
+      }
+
+      if (!megaLoveActive) {
+        triggerHappy(2200, '¡Jejeje, más cariñito!', false);
+      } else {
+        triggerHappy(3200, 'Gracias, Abi!!!!!', true);
+      }
+      spawnNachitoHeart(clientX, clientY);
+      playNachitoGiggle();
     }
 
     function equipHat(hatType) {
@@ -855,9 +909,7 @@
         isPetting = true;
         lastPetX = e.clientX;
         lastPetY = e.clientY;
-        triggerHappy(2200, '¡Jejeje, más cariñito!');
-        spawnNachitoHeart(e.clientX, e.clientY);
-        playNachitoGiggle();
+        registerPet(e.clientX, e.clientY);
       });
 
       character.addEventListener('pointermove', (e) => {
@@ -867,9 +919,7 @@
         if (dist >= 14) {
           lastPetX = e.clientX;
           lastPetY = e.clientY;
-          triggerHappy(2200, '¡Jejeje, más cariñito!');
-          spawnNachitoHeart(e.clientX, e.clientY);
-          playNachitoGiggle();
+          registerPet(e.clientX, e.clientY);
         }
       });
 
