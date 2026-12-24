@@ -158,6 +158,7 @@ class WrappedViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'slide5.5_1.jpeg')
         self.assertContains(response, 'nachito-peek-full')
+        self.assertContains(response, 'Abi, baja tantito')
         self.assertContains(response, 'Something.mp3')
 
     def test_access_code_redirects_to_lock(self):

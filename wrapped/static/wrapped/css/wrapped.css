@@ -2245,8 +2245,8 @@ body {
 }
 
 .bakery-caption {
-  margin: 0;
-  padding: 0 18px 0 8px;
+  margin: 0 0 54px;
+  padding: 0 12px;
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(0.92rem, 3.6vw, 1.04rem);
   font-weight: 500;
@@ -2257,22 +2257,25 @@ body {
   text-wrap: balance;
 }
 
-/* Guiño: Nachito de cuerpo entero asomándose a un ladito */
+/* Guiño: Nachito de cuerpo entero escondiéndose/asomándose + globo tipo cómic */
 .nachito-peek {
   position: absolute;
-  right: 8px;
-  bottom: 44px;
+  right: 4px;
+  bottom: 42px;
   z-index: 16;
   pointer-events: auto;
   cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
   transform-origin: bottom right;
-  transform: translateX(120%) rotate(-10deg);
+  transform: translateX(115%) rotate(-22deg);
   opacity: 0;
-  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s, opacity 0.45s ease 0.75s;
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s, opacity 0.45s ease 0.7s;
 }
 
 .slide--active .nachito-peek {
-  transform: translateX(0) rotate(-10deg);
+  transform: translateX(0) rotate(-18deg);
   opacity: 1;
 }
 
@@ -2281,16 +2284,53 @@ body {
 }
 
 @keyframes nachitoPeekWiggle {
-  0%, 100% { transform: translateX(0) rotate(-10deg); }
-  40% { transform: translateX(-8px) rotate(-18deg) scale(1.06); }
-  75% { transform: translateX(-2px) rotate(-6deg); }
+  0%, 100% { transform: translateX(0) rotate(-18deg); }
+  40% { transform: translateX(-8px) rotate(-25deg) scale(1.05); }
+  75% { transform: translateX(-2px) rotate(-13deg); }
 }
 
 .nachito-peek-full {
-  width: 78px;
+  width: 72px;
   height: auto;
   display: block;
   filter: drop-shadow(-4px 8px 14px rgba(0, 0, 0, 0.5));
+}
+
+.nachito-comic-bubble {
+  position: relative;
+  margin-bottom: 50px;
+  margin-right: -4px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #141414;
+  border: 2.5px solid #141414;
+  box-shadow: 3px 3px 0 #141414;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transform: rotate(18deg) scale(0.7);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.05s, opacity 0.35s ease 1.05s;
+}
+
+.slide--active .nachito-comic-bubble {
+  transform: rotate(18deg) scale(1);
+  opacity: 1;
+}
+
+.nachito-comic-bubble::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: -9px;
+  width: 12px;
+  height: 10px;
+  background: #ffffff;
+  border-right: 2.5px solid #141414;
+  border-bottom: 2.5px solid #141414;
+  transform: skewX(-28deg) rotate(32deg);
 }
 
 /* Video */
