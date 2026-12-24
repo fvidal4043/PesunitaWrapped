@@ -78,6 +78,7 @@ class Slide(models.Model):
     TYPE_CHART_DONUT = 'chart_donut'
     TYPE_PHOTO = 'photo'
     TYPE_GALLERY = 'gallery'
+    TYPE_CAROUSEL = 'carousel'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -89,6 +90,7 @@ class Slide(models.Model):
         (TYPE_CHART_DONUT, 'Gráfico circular (dona)'),
         (TYPE_PHOTO, 'Foto destacada'),
         (TYPE_GALLERY, 'Galería de fotos animada'),
+        (TYPE_CAROUSEL, 'Carrusel giratorio de fotos'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),

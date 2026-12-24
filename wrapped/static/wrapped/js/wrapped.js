@@ -4,6 +4,7 @@
   const counterEl = document.getElementById('slideCounter');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
+  const phoneShell = document.getElementById('wrappedApp');
   const viewport = document.getElementById('slidesViewport');
   const audioEl = document.getElementById('wrappedAudio');
   const musicToggle = document.getElementById('musicToggle');
@@ -526,12 +527,115 @@
     if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
 
     const activeSlide = slides[currentIndex];
+    if (phoneShell) {
+      const isLight = activeSlide.classList.contains('theme-wrapped_cream_pop')
+        || activeSlide.classList.contains('theme-wrapped_ice_lime');
+      phoneShell.classList.toggle('is-light-slide', isLight);
+    }
     animateCountUp(activeSlide);
     renderChartIfNeeded(activeSlide);
     handleSlideMedia(activeSlide);
     syncGalleryAutoplay(activeSlide);
+    syncOrbitCarousels(activeSlide);
     updateMusicButton();
   }
+
+  // Carrusel giratorio 3D con marcos (Slide 3)
+  const orbitTimers = new WeakMap();
+  const orbitStates = new WeakMap();
+
+  function setOrbitFrame(carousel, targetIdx) {
+    const frames = Array.from(carousel.querySelectorAll('.orbit-frame'));
+    if (!frames.length) return;
+
+    const total = frames.length;
+    const activeIdx = ((targetIdx % total) + total) % total;
+    const prevIdx = (activeIdx - 1 + total) % total;
+    const nextIdx = (activeIdx + 1) % total;
+    const farPrevIdx = (activeIdx - 2 + total) % total;
+    const farNextIdx = (activeIdx + 2) % total;
+
+    orbitStates.set(carousel, activeIdx);
+
+    frames.forEach((frame, idx) => {
+      frame.classList.remove('is-active', 'is-prev', 'is-next', 'is-far-prev', 'is-far-next');
+      if (idx === activeIdx) {
+        frame.classList.add('is-active');
+      } else if (idx === prevIdx) {
+        frame.classList.add('is-prev');
+      } else if (idx === nextIdx) {
+        frame.classList.add('is-next');
+      } else if (total > 3 && idx === farPrevIdx) {
+        frame.classList.add('is-far-prev');
+      } else if (total > 4 && idx === farNextIdx) {
+        frame.classList.add('is-far-next');
+      }
+    });
+  }
+
+  function resetOrbitTimer(carousel) {
+    const existing = orbitTimers.get(carousel);
+    if (existing) {
+      clearInterval(existing);
+      orbitTimers.delete(carousel);
+    }
+    const frames = carousel.querySelectorAll('.orbit-frame');
+    if (frames.length > 1) {
+      const timerId = setInterval(() => {
+        const cur = orbitStates.get(carousel) || 0;
+        setOrbitFrame(carousel, cur + 1);
+      }, 2500);
+      orbitTimers.set(carousel, timerId);
+    }
+  }
+
+  function syncOrbitCarousels(activeSlide) {
+    slides.forEach((slide) => {
+      const carousel = slide.querySelector('.orbit-carousel');
+      if (!carousel) return;
+      const existing = orbitTimers.get(carousel);
+      if (existing) {
+        clearInterval(existing);
+        orbitTimers.delete(carousel);
+      }
+      if (slide === activeSlide) {
+        setOrbitFrame(carousel, 0);
+        resetOrbitTimer(carousel);
+      }
+    });
+  }
+
+  document.querySelectorAll('.orbit-carousel').forEach((carousel) => {
+    const stage = carousel.querySelector('.orbit-stage');
+    if (!stage) return;
+    let oTouchX = 0;
+    let oTouchY = 0;
+
+    stage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cur = orbitStates.get(carousel) || 0;
+      setOrbitFrame(carousel, cur + 1);
+      resetOrbitTimer(carousel);
+    });
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        oTouchX = e.touches[0].clientX;
+        oTouchY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = oTouchX - e.changedTouches[0].clientX;
+      const dy = oTouchY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+        e.stopPropagation();
+        const cur = orbitStates.get(carousel) || 0;
+        setOrbitFrame(carousel, dx > 0 ? cur + 1 : cur - 1);
+        resetOrbitTimer(carousel);
+      }
+    }, { passive: true });
+  });
 
   // Galería animada de fotos (Slide 2)
   const galleryTimers = new WeakMap();

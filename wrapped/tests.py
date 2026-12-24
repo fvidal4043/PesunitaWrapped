@@ -61,6 +61,21 @@ class WrappedViewsTests(TestCase):
         self.assertNotContains(response, 'gallery-counter-pill')
         self.assertNotContains(response, 'id="nextBtn"')
 
+    def test_carousel_slide_renders_frames_and_daniel_audio(self):
+        carousel = Slide.objects.create(
+            order=3,
+            slide_type=Slide.TYPE_CAROUSEL,
+            theme=Slide.THEME_WRAP_CREAM,
+            subtitle='Me regalaste un año hermoso juntitos, lleno de recuerdos, risas, comidas y emociones que no olvidaré nunca',
+            static_audio='audio/Daniel, Me Estás Matando - Es Verdad (Video Oficial).mp3',
+        )
+        SlideItem.objects.create(slide=carousel, order=1, label='Recuerdo 1', static_image='images/slide3_1.jpeg')
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'slide3_1.jpeg')
+        self.assertContains(response, 'orbit-frame')
+        self.assertContains(response, 'Daniel')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

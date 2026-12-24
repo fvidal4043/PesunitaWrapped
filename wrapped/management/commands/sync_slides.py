@@ -44,7 +44,6 @@ class Command(BaseCommand):
                 'is_published': True,
             },
         )
-
         slide2.items.all().delete()
         SlideItem.objects.bulk_create([
             SlideItem(
@@ -54,6 +53,33 @@ class Command(BaseCommand):
                 static_image=f'images/slide2-{idx}.jpeg',
             )
             for idx in range(1, 7)
+        ])
+
+        slide3, _ = Slide.objects.update_or_create(
+            order=3,
+            defaults={
+                'slide_type': Slide.TYPE_CAROUSEL,
+                'theme': Slide.THEME_WRAP_CREAM,
+                'kicker': '',
+                'title': '',
+                'subtitle': (
+                    'Me regalaste un año hermoso juntitos, lleno de recuerdos, '
+                    'risas, comidas y emociones que no olvidaré nunca'
+                ),
+                'static_image': '',
+                'static_audio': 'audio/Daniel, Me Estás Matando - Es Verdad (Video Oficial).mp3',
+                'is_published': True,
+            },
+        )
+        slide3.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(
+                slide=slide3,
+                order=idx,
+                label=f'Recuerdo {idx}',
+                static_image=f'images/slide3_{idx}.jpeg',
+            )
+            for idx in range(1, 8)
         ])
 
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))
