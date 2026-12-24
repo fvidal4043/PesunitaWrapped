@@ -8,7 +8,6 @@
   const audioEl = document.getElementById('wrappedAudio');
   const musicToggle = document.getElementById('musicToggle');
   const giftOverlay = document.getElementById('giftOverlay');
-  const giftProgressFill = document.getElementById('giftProgressFill');
   const giftPromptText = document.getElementById('giftPromptText');
   const giftCrackHole = document.getElementById('giftCrackHole');
   const giftCrackLine = document.getElementById('giftCrackLine');
@@ -426,9 +425,6 @@
   }
 
   function updateTearVisuals(progress) {
-    if (giftProgressFill) {
-      giftProgressFill.style.width = `${progress}%`;
-    }
     if (giftTearGlow) {
       giftTearGlow.style.opacity = `${Math.min(0.95, progress / 100)}`;
       giftTearGlow.style.transform = `scale(${0.35 + (progress / 100) * 0.9})`;
@@ -488,23 +484,25 @@
 
     giftOverlay.classList.add('is-unwrapped');
 
-    // Desbloquea la animación de entrada del primer slide justo al romperse el regalo
+    // Arranca la música desde el principio justo al romperse el regalo
     const firstSlide = slides[0];
-    if (firstSlide) {
-      firstSlide.classList.remove('is-gift-locked');
-      firstSlide.classList.remove('slide--active');
-      void firstSlide.offsetWidth;
-      firstSlide.classList.add('slide--active');
-    }
-
-    // Arranca la música desde el principio al abrir el regalo
     if (musicEnabled) {
       playAudioNow(resolveTargetAudioUrl(firstSlide), true);
     }
 
+    // Mantiene la luz deslumbrante un momento y luego revela el primer slide
+    setTimeout(() => {
+      if (firstSlide) {
+        firstSlide.classList.remove('is-gift-locked');
+        firstSlide.classList.remove('slide--active');
+        void firstSlide.offsetWidth;
+        firstSlide.classList.add('slide--active');
+      }
+    }, 850);
+
     setTimeout(() => {
       giftOverlay.style.display = 'none';
-    }, 850);
+    }, 1950);
   }
 
   if (giftOverlay) {

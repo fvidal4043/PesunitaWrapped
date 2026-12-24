@@ -276,20 +276,33 @@ body {
 .gift-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #c8ff32 45%, transparent 80%);
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fef9c3 38%, #c8ff32 72%, #ffffff 100%);
   opacity: 0;
   pointer-events: none;
   z-index: 15;
 }
 
 .gift-overlay.is-unwrapped .gift-flash {
-  animation: giftFlashBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: giftFlashBurst 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes giftFlashBurst {
-  0% { opacity: 0.95; transform: scale(0.4); }
-  40% { opacity: 0.85; transform: scale(1.3); }
-  100% { opacity: 0; transform: scale(1.8); }
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  58% {
+    opacity: 0.98;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
 }
 
 .gift-half {
@@ -516,23 +529,6 @@ body {
 @keyframes giftPromptPulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.04); }
-}
-
-.gift-progress-bar {
-  width: min(240px, 72vw);
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  overflow: hidden;
-}
-
-.gift-progress-fill {
-  width: 0%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #fde047, #c8ff32, #38bdf8);
-  transition: width 0.14s ease-out;
 }
 
 .gift-particles-layer {
