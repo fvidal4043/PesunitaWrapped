@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from wrapped.models import Slide, WrappedConfig
+from wrapped.models import Slide, SlideItem, WrappedConfig
 
 
 class Command(BaseCommand):
@@ -27,5 +27,33 @@ class Command(BaseCommand):
                 'is_published': True,
             },
         )
+
+        slide2, _ = Slide.objects.update_or_create(
+            order=2,
+            defaults={
+                'slide_type': Slide.TYPE_GALLERY,
+                'theme': Slide.THEME_WRAP_OP,
+                'kicker': '',
+                'title': '',
+                'subtitle': (
+                    'Para mi niña hermosa, como regalo te presento nuestro '
+                    'PesuñitaWrapped 2026, con todos nuestros momentos juntitos del año.'
+                ),
+                'static_image': '',
+                'static_audio': 'audio/Amor Mio.mp3',
+                'is_published': True,
+            },
+        )
+
+        slide2.items.all().delete()
+        SlideItem.objects.bulk_create([
+            SlideItem(
+                slide=slide2,
+                order=idx,
+                label=f'Momento {idx}',
+                static_image=f'images/slide2-{idx}.jpeg',
+            )
+            for idx in range(1, 7)
+        ])
 
         self.stdout.write(self.style.SUCCESS('Slides de PesuñitaWrapped 2026 sincronizadas correctamente.'))

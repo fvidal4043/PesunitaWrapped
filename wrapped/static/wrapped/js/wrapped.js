@@ -529,8 +529,123 @@
     animateCountUp(activeSlide);
     renderChartIfNeeded(activeSlide);
     handleSlideMedia(activeSlide);
+    syncGalleryAutoplay(activeSlide);
     updateMusicButton();
   }
+
+  // Galería animada de fotos (Slide 2)
+  const galleryTimers = new WeakMap();
+  const galleryStates = new WeakMap();
+
+  function setGalleryPhoto(deck, targetIdx) {
+    const cards = Array.from(deck.querySelectorAll('.gallery-card'));
+    const dots = Array.from(deck.querySelectorAll('.gallery-dot'));
+    const counter = deck.querySelector('.js-gallery-index');
+    if (!cards.length) return;
+
+    const total = cards.length;
+    const nextIdx = ((targetIdx % total) + total) % total;
+    const prevIdx = (nextIdx - 1 + total) % total;
+    const afterIdx = (nextIdx + 1) % total;
+
+    galleryStates.set(deck, nextIdx);
+
+    cards.forEach((card, idx) => {
+      card.classList.remove('is-active', 'is-prev', 'is-next');
+      if (idx === nextIdx) {
+        card.classList.add('is-active');
+      } else if (idx === prevIdx) {
+        card.classList.add('is-prev');
+      } else if (idx === afterIdx) {
+        card.classList.add('is-next');
+      }
+    });
+
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx === nextIdx);
+    });
+
+    if (counter) {
+      counter.textContent = String(nextIdx + 1);
+    }
+  }
+
+  function resetGalleryTimer(deck) {
+    const existing = galleryTimers.get(deck);
+    if (existing) {
+      clearInterval(existing);
+      galleryTimers.delete(deck);
+    }
+    const cards = deck.querySelectorAll('.gallery-card');
+    if (cards.length > 1) {
+      const timerId = setInterval(() => {
+        const cur = galleryStates.get(deck) || 0;
+        setGalleryPhoto(deck, cur + 1);
+      }, 2800);
+      galleryTimers.set(deck, timerId);
+    }
+  }
+
+  function syncGalleryAutoplay(activeSlide) {
+    slides.forEach((slide) => {
+      const deck = slide.querySelector('.gallery-deck');
+      if (!deck) return;
+      const existing = galleryTimers.get(deck);
+      if (existing) {
+        clearInterval(existing);
+        galleryTimers.delete(deck);
+      }
+
+      if (slide === activeSlide) {
+        setGalleryPhoto(deck, 0);
+        resetGalleryTimer(deck);
+      }
+    });
+  }
+
+  document.querySelectorAll('.gallery-deck').forEach((deck) => {
+    const stage = deck.querySelector('.gallery-stage');
+    if (stage) {
+      let gTouchX = 0;
+      let gTouchY = 0;
+
+      stage.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = galleryStates.get(deck) || 0;
+        setGalleryPhoto(deck, cur + 1);
+        resetGalleryTimer(deck);
+      });
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          gTouchX = e.touches[0].clientX;
+          gTouchY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const dx = gTouchX - e.changedTouches[0].clientX;
+        const dy = gTouchY - e.changedTouches[0].clientY;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+          e.stopPropagation();
+          const cur = galleryStates.get(deck) || 0;
+          setGalleryPhoto(deck, dx > 0 ? cur + 1 : cur - 1);
+          resetGalleryTimer(deck);
+        }
+      }, { passive: true });
+    }
+
+    deck.querySelectorAll('.gallery-dot').forEach((dot) => {
+      dot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(dot.dataset.photoIndex);
+        if (!Number.isNaN(idx)) {
+          setGalleryPhoto(deck, idx);
+          resetGalleryTimer(deck);
+        }
+      });
+    });
+  });
 
   function nextSlide() {
     unlockAudioOnFirstGesture();

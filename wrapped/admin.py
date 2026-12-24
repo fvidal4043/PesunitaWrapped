@@ -6,7 +6,7 @@ from .models import Slide, SlideItem, WrappedConfig
 class SlideItemInline(admin.TabularInline):
     model = SlideItem
     extra = 3
-    fields = ('order', 'emoji', 'label', 'value', 'display_value', 'color')
+    fields = ('order', 'emoji', 'label', 'value', 'display_value', 'color', 'static_image')
 
 
 @admin.register(WrappedConfig)

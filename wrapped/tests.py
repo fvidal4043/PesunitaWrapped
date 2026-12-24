@@ -44,6 +44,20 @@ class WrappedViewsTests(TestCase):
         self.assertContains(response, 'Para Monita<br>De Tu Novio')
         self.assertNotContains(response, 'giftProgressFill')
 
+    def test_gallery_slide_renders_photos_and_audio(self):
+        gallery = Slide.objects.create(
+            order=2,
+            slide_type=Slide.TYPE_GALLERY,
+            theme=Slide.THEME_WRAP_OP,
+            subtitle='Para mi niña hermosa, como regalo te presento nuestro PesuñitaWrapped 2026, con todos nuestros momentos juntitos del año.',
+            static_audio='audio/Amor Mio.mp3',
+        )
+        SlideItem.objects.create(slide=gallery, order=1, label='Momento 1', static_image='images/slide2-1.jpeg')
+        response = self.client.get(reverse('wrapped:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'slide2-1.jpeg')
+        self.assertContains(response, 'Amor%20Mio.mp3')
+
     def test_access_code_redirects_to_lock(self):
         self.config.access_code = '1402'
         self.config.save()

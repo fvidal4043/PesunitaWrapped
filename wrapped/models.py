@@ -77,6 +77,7 @@ class Slide(models.Model):
     TYPE_CHART_BAR = 'chart_bar'
     TYPE_CHART_DONUT = 'chart_donut'
     TYPE_PHOTO = 'photo'
+    TYPE_GALLERY = 'gallery'
     TYPE_VIDEO = 'video'
     TYPE_TOP_LIST = 'top_list'
     TYPE_LETTER = 'letter'
@@ -87,6 +88,7 @@ class Slide(models.Model):
         (TYPE_CHART_BAR, 'Gráfico de barras'),
         (TYPE_CHART_DONUT, 'Gráfico circular (dona)'),
         (TYPE_PHOTO, 'Foto destacada'),
+        (TYPE_GALLERY, 'Galería de fotos animada'),
         (TYPE_VIDEO, 'Video / Momento'),
         (TYPE_TOP_LIST, 'Top Ranking (Lista)'),
         (TYPE_LETTER, 'Carta / Mensaje final'),
@@ -125,7 +127,7 @@ class Slide(models.Model):
         blank=True,
         help_text='Texto corto arriba del título (ej: "CAPÍTULO 01" o "NUESTRO AÑO")',
     )
-    title = models.CharField('Título', max_length=200)
+    title = models.CharField('Título', max_length=200, blank=True)
     subtitle = models.TextField('Subtítulo', blank=True)
     highlight_number = models.CharField(
         'Número destacado',
@@ -216,6 +218,12 @@ class SlideItem(models.Model):
         blank=True,
         help_text='Ej: #1DB954 o #FF4B6E',
     )
+    static_image = models.CharField(
+        'Imagen en static/ (opcional)',
+        max_length=200,
+        blank=True,
+        help_text='Ej: images/slide2-1.jpeg',
+    )
 
     class Meta:
         ordering = ['order', 'id']
@@ -223,17 +231,8 @@ class SlideItem(models.Model):
         verbose_name_plural = 'Elementos de gráfico / lista'
 
     def get_image_url(self) -> str:
-        if self.image:
-            return self.image.url
         if self.static_image:
             return static(self.static_image.lstrip('/'))
-        return ''
-
-    def get_audio_url(self) -> str:
-        if self.audio:
-            return self.audio.url
-        if self.static_audio:
-            return static(self.static_audio.lstrip('/'))
         return ''
 
     def __str__(self) -> str:
