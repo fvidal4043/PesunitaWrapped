@@ -25,6 +25,141 @@
   const defaultTrackUrl = audioEl ? (audioEl.dataset.defaultSrc || '') : '';
   const chartInstances = new Map();
 
+  // Motor Web Audio API para sonidos de rasgado creciente y explosión mágica
+  let sfxCtx = null;
+  let sfxNoiseBuffer = null;
+  let lastSfxTick = 0;
+
+  function ensureSfxContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sfxCtx) {
+      sfxCtx = new AudioCtx();
+      const length = Math.floor(sfxCtx.sampleRate * 0.8);
+      sfxNoiseBuffer = sfxCtx.createBuffer(1, length, sfxCtx.sampleRate);
+      const data = sfxNoiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (sfxCtx.state === 'suspended') {
+      sfxCtx.resume().catch(() => {});
+    }
+    return sfxCtx;
+  }
+
+  function playTearSound(progress) {
+    if (!musicEnabled) return;
+    const nowMs = performance.now();
+    if (nowMs - lastSfxTick < 65) return;
+    lastSfxTick = nowMs;
+
+    const ctx = ensureSfxContext();
+    if (!ctx || !sfxNoiseBuffer) return;
+
+    const t = ctx.currentTime;
+    const ratio = Math.max(0, Math.min(1, progress / 100));
+
+    // 1) Crujido corto de papel rasgándose
+    const noise = ctx.createBufferSource();
+    noise.buffer = sfxNoiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1100 + ratio * 1900, t);
+    filter.Q.setValueAtTime(1.8, t);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.08 + ratio * 0.1, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(t);
+    noise.stop(t + 0.08);
+
+    // 2) Tono ascendente de tensión creciente
+    const osc = ctx.createOscillator();
+    osc.type = ratio > 0.65 ? 'sawtooth' : 'triangle';
+    const baseFreq = 220 * Math.pow(3.4, ratio);
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.12, t + 0.11);
+
+    const oscFilter = ctx.createBiquadFilter();
+    oscFilter.type = 'lowpass';
+    oscFilter.frequency.setValueAtTime(1200 + ratio * 2800, t);
+
+    const oscGain = ctx.createGain();
+    oscGain.gain.setValueAtTime(0.035 + ratio * 0.065, t);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+
+    osc.connect(oscFilter);
+    oscFilter.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.14);
+  }
+
+  function playGiftBurstSound() {
+    if (!musicEnabled) return;
+    const ctx = ensureSfxContext();
+    if (!ctx || !sfxNoiseBuffer) return;
+
+    const t = ctx.currentTime;
+
+    // 1) Impacto / explosión cálida
+    const boomOsc = ctx.createOscillator();
+    boomOsc.type = 'sine';
+    boomOsc.frequency.setValueAtTime(160, t);
+    boomOsc.frequency.exponentialRampToValueAtTime(38, t + 0.48);
+
+    const boomGain = ctx.createGain();
+    boomGain.gain.setValueAtTime(0.45, t);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+
+    boomOsc.connect(boomGain);
+    boomGain.connect(ctx.destination);
+    boomOsc.start(t);
+    boomOsc.stop(t + 0.54);
+
+    // 2) Ráfaga de confeti / estallido de aire
+    const burstNoise = ctx.createBufferSource();
+    burstNoise.buffer = sfxNoiseBuffer;
+    const burstFilter = ctx.createBiquadFilter();
+    burstFilter.type = 'lowpass';
+    burstFilter.frequency.setValueAtTime(2400, t);
+    burstFilter.frequency.exponentialRampToValueAtTime(220, t + 0.55);
+
+    const burstGain = ctx.createGain();
+    burstGain.gain.setValueAtTime(0.32, t);
+    burstGain.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
+
+    burstNoise.connect(burstFilter);
+    burstFilter.connect(burstGain);
+    burstGain.connect(ctx.destination);
+    burstNoise.start(t);
+    burstNoise.stop(t + 0.58);
+
+    // 3) Destello musical ascendente mágico
+    const chimeNotes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+    chimeNotes.forEach((freq, idx) => {
+      const startAt = t + idx * 0.055;
+      const chime = ctx.createOscillator();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(freq, startAt);
+
+      const chimeGain = ctx.createGain();
+      chimeGain.gain.setValueAtTime(0.001, startAt);
+      chimeGain.gain.linearRampToValueAtTime(0.11, startAt + 0.02);
+      chimeGain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.95);
+
+      chime.connect(chimeGain);
+      chimeGain.connect(ctx.destination);
+      chime.start(startAt);
+      chime.stop(startAt + 0.98);
+    });
+  }
+
   function updateMusicButton() {
     if (!musicToggle) return;
     musicToggle.classList.remove('is-playing', 'is-waiting');
@@ -474,6 +609,7 @@
     giftOpened = true;
     updateTearVisuals(100);
     giftOverlay.classList.remove('is-intense');
+    playGiftBurstSound();
 
     if (navigator.vibrate) {
       navigator.vibrate([45, 30, 90]);
@@ -540,9 +676,13 @@
 
     function addTear(amount, x, y) {
       if (giftOpened) return;
+      ensureSfxContext();
       primeAudioSilently();
       lastActionAt = performance.now();
       tearProgress = Math.min(100, tearProgress + amount);
+      if (tearProgress < 100) {
+        playTearSound(tearProgress);
+      }
       giftOverlay.classList.add('is-ripping');
       giftOverlay.classList.remove('is-shaking');
       void giftOverlay.offsetWidth;
